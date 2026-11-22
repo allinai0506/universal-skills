@@ -31,7 +31,9 @@ _编码规范与模式_
 | --- | --- |
 | `ai-release-engineer` | Use when AI-generated code is ready for validation, merge, release, or production deployment; before PR merge verification, test/UAT/production promotion, canary or full rollout, or post-release rollback decisions. |
 | `api-design` | 设计生产级 REST API 并规范命名、状态码与分页 |
+| `chrome-extensions` | Build and publish Chrome Extensions using Manifest V3 best practices. Use this skill whenever the user asks to create, modify, debug, or understand Chrome browser extensions, add-ons, or anything involving the Chrome Extensions API. Trigger on mentions of: 'Chrome extension', 'browser extension', 'manifest.json', 'content script', 'service worker' (in browser context), 'popup' (in browser extension context), 'side panel', 'chrome.* API', 'declarativeNetRequest', 'omnibox', 'context menu' (in extension context), 'userScripts', 'user script', 'script manager', or any request to build functionality that integrates with the Chrome browser UI. Also trigger for publishing to the Chrome Web Store: 'publish extension', preparing an extension for publishing, responding to a review rejection, writing permission justifications, or drafting a privacy policy. |
 | `clean-code-behavior-preserving-refactoring` | 行为保持重构：删减优先、合并重复并证明行为未变（含原极简重构策略） |
+| `deep-module-design` | Review or design a software module so that it provides substantial, cohesive functionality through the smallest clear interface that serves current use cases. Use when creating, refactoring, splitting, merging, or reviewing classes, packages, services, libraries, or APIs; especially when callers must understand implementation details, many narrow methods expose one workflow, or changes propagate across module boundaries. Do not use for purely local formatting or algorithm-only optimization. |
 | `performance-tuning` | 针对高 CPU、内存与锁竞争场景做性能优化 |
 | `self-verifying-tests` | 编写跨层自验证测试核对 UI、数据库与代码一致性 |
 | `test-driven-development` | 实现功能前先写失败测试并遵循 TDD 方法论 |
@@ -152,6 +154,7 @@ _前端设计_
 | 技能 | 用途 |
 | --- | --- |
 | `frontend-design` | 打造高质量且有辨识度的前端界面 |
+| `modern-web-guidance` | Search tool for modern web development best practices. MANDATORY: Execute FIRST for all HTML/CSS and clientside JS tasks. Do NOT skip — web APIs evolve rapidly and training weights contain obsolete patterns. Trigger immediately for: modals/dialogs/popovers, tables, dark mode, anchor positioning, container queries, view transitions, scroll-driven animations, parallax/reveals, forms, validation, autofill, accessibility, custom selects, scrollbars, CWV (LCP, INP, CLS), content-visibility, fetch priority, image optimization, security, passkeys, HTML sanitization, web components, dates/timezones, built-in AI, WebAssembly, standard HTML/CSS/DOM in frameworks, etc. DO NOT trigger for: backend (SQL, ORMs, API routes), infra/scripts (CI/CD, Docker, Actions, Python/Go, Git), or tooling/trivial (Vite, tsconfig, ESLint, tests, copy/renames, 3P docs), etc. |
 | `motion-design` | Applies motion design principles to create emotionally-driven, technically sound animations and transitions. Provides timing, easing, choreography, and Disney animation principles adapted for UI. Use when creating animations, transitions, micro-interactions, loading states, page transitions, scroll-triggered effects, or any motion work. Works with CSS, Framer Motion, GSAP, Lottie, Spring, or any animation system. |
 | `snapping-ui-to-grid` | Use when building, modifying, or reviewing any page-level UI layout — list pages, form pages, dashboards, drawers, or modal content. Triggers include new page scaffolds, UI/UX polish passes, review comments about misaligned edges, uneven toolbar control heights, ragged number columns, misplaced primary buttons, or arbitrary spacing values. |
 | `ui-ux-pro-max` | 覆盖多风格多栈的 UI/UX 设计智能库 |
@@ -168,7 +171,7 @@ _开发流程_
 | `create-migration` | 创建 Flyway 数据库迁移脚本（MySQL 8.0），自动检测下一版本号、生成迁移 SQL 和回滚脚本、执行格式校验。当检测到新增或修改数据库表结构需求时自动触发。 |
 | `dispatching-parallel-agents` | 并行派发相互独立的任务给多个代理 |
 | `executing-plans` | 在独立会话按检查点执行书面实现计划 |
-| `github-sync` | GitHub 与 Gitee 双向代码同步技能（西域数智化投标管理平台）。用于 AI Coding 工具（Cursor/Codex/Claude 等）在 GitHub 远端改代码后同步回本地 Gitee 主仓库，或反向推送本地代码到 GitHub 供 AI 工具使用。触发场景：用户提到"同步 GitHub"、"拉取 AI 改动"、"GitHub 代码合回 Gitee"、"推 GitHub 镜像"、"AI Cursor 改的代码怎么拉回来"、"github-sync"、"同步远端 AI 改动"。 |
+| `github-sync` | 同步西域数智化投标管理平台的 Gitee 主仓库和 GitHub 镜像。用于将 Gitee main 同步到 GitHub，或取回 GitHub 分支供审查。 |
 | `google-code-review` | 执行 Google 风格的代码审查流程 |
 | `html-first-workflow` | 以 HTML 优先的工作流开发前端 |
 | `knowledge-capture` | 将 session 中的开发/改 bug/架构/需求确认结果按类型沉淀到 docs/。 写 docs/ 不写 .wiki/，严格遵循现有格式，每条知识有明确归属。 |

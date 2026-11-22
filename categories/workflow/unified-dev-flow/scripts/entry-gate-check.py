@@ -678,10 +678,11 @@ def compute_diff_hash(project_dir: str, head_ref: str = "HEAD") -> str | None:
             return None
 
         res_diff = subprocess.run(["git", "diff", f"{base}..{head_ref}"],
-                                  cwd=project_dir, capture_output=True, text=True, timeout=10)
+                                  cwd=project_dir, capture_output=True, timeout=10)
         if res_diff.returncode == 0:
             import hashlib
-            return hashlib.sha256(res_diff.stdout.encode("utf-8")).hexdigest()
+            raw = res_diff.stdout if isinstance(res_diff.stdout, bytes) else res_diff.stdout.encode("utf-8", errors="replace")
+            return hashlib.sha256(raw).hexdigest()
     except Exception:
         pass
     return None
@@ -762,24 +763,17 @@ def evidence_cell(project_dir, cell):
                 raise ValueError('证据行号超出文件范围')
 
 
-def native_review_root():
+def native_review_roots():
     import pwd
     from pathlib import Path
-    return (Path(pwd.getpwuid(os.getuid()).pw_dir) / '.codex/sessions').resolve()
+    home = Path(pwd.getpwuid(os.getuid()).pw_dir)
+    return (
+        (home / '.codex/sessions').resolve(),
+        (home / '.gemini/antigravity/brain').resolve(),
+    )
 
 
-def runtime_review_receipt(attestation, expected):
-    """Read a Codex collaboration result, never prose/commands mentioning a skill.
-
-    Native session files are the local runner trust boundary. This is not a
-    defence against an OS user who can rewrite the runner or its session store.
-    Unsupported/encrypted-only runtime output fails closed, not keyword fallback.
-    """
-    from pathlib import Path
-    path = Path(attestation['transcript_path']).expanduser().resolve()
-    trusted = native_review_root()
-    if not path.is_relative_to(trusted) or not path.is_file():
-        raise ValueError('审查来源必须是运行器 ~/.codex/sessions 中的真实会话记录')
+def _codex_review_receipt(path, attestation, expected):
     reviewer = attestation['reviewer']
     if not isinstance(reviewer, str) or reviewer in ('/root', 'self') or not reviewer.startswith('/root/'):
         raise ValueError('需要独立子代理的运行器身份，不能填写主代理或自由名称')
@@ -822,6 +816,74 @@ def runtime_review_receipt(attestation, expected):
                 raise ValueError('审查回执缺少有效运行器时间')
             return str(path), index, stamp
     raise ValueError('找不到原生审查结果事件；缺失/仅加密来源不能降级为 PASS')
+
+
+def _agy_review_receipt(path, agy_root, attestation, expected):
+    from datetime import datetime
+    reviewer = attestation['reviewer']
+    if not isinstance(reviewer, str) or not reviewer.startswith('subagent:'):
+        raise ValueError('Antigravity 需要 subagent:<conversationId> 独立子代理身份')
+    subagent_id = reviewer[len('subagent:'):]
+    if not re.fullmatch(r'[A-Za-z0-9-]+', subagent_id):
+        raise ValueError('无效的 Antigravity 子代理 ID')
+    subagent_transcript = (agy_root / subagent_id / '.system_generated/logs/transcript.jsonl').resolve()
+    if not subagent_transcript.is_relative_to(agy_root) or not subagent_transcript.is_file() or subagent_transcript == path:
+        raise ValueError('找不到独立子代理的 Antigravity 会话记录')
+
+    saw_invoke = False
+    spawned_ids = set()
+    with path.open(encoding='utf-8') as stream:
+        for index, line in enumerate(stream):
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if row.get('type') == 'PLANNER_RESPONSE':
+                for tc in row.get('tool_calls') or []:
+                    if tc.get('name') == 'invoke_subagent':
+                        saw_invoke = True
+            elif row.get('type') == 'GENERIC' and saw_invoke:
+                m_cid = re.search(r'"conversationId"\s*:\s*"([A-Za-z0-9-]+)"', row.get('content', ''))
+                if m_cid:
+                    spawned_ids.add(m_cid.group(1))
+            if row.get('step_index') != attestation['event_id']:
+                continue
+            content = row.get('content', '')
+            if (row.get('source') != 'SYSTEM' or row.get('type') != 'SYSTEM_MESSAGE'
+                    or subagent_id not in spawned_ids or f'sender={subagent_id}' not in content):
+                raise ValueError('回执不是已登记独立子代理的 Antigravity 原生结果事件')
+            receipts = []
+            for payload in content.splitlines():
+                if payload.startswith('REVIEW_RECEIPT '):
+                    receipts.append(json.loads(payload[len('REVIEW_RECEIPT '):]))
+            if len(receipts) != 1 or receipts[0] != expected:
+                raise ValueError('独立审查回执未确认当前 HEAD、diff 和全部证据摘要')
+            created_at = row.get('created_at', '')
+            try:
+                stamp = datetime.fromisoformat(created_at.replace('Z', '+00:00')).timestamp()
+            except (ValueError, AttributeError) as exc:
+                raise ValueError('Antigravity 审查回执缺少有效时间戳') from exc
+            if not 0 < stamp <= time.time() + 60:
+                raise ValueError('Antigravity 审查回执时间戳越界')
+            return str(path), index, stamp
+    raise ValueError('找不到 Antigravity 原生审查结果事件；缺失/仅加密来源不能降级为 PASS')
+
+
+def runtime_review_receipt(attestation, expected):
+    """Read a Codex or Antigravity collaboration result, never prose/commands mentioning a skill.
+
+    Native session files are the local runner trust boundary. This is not a
+    defence against an OS user who can rewrite the runner or its session store.
+    Unsupported/encrypted-only runtime output fails closed, not keyword fallback.
+    """
+    from pathlib import Path
+    path = Path(attestation['transcript_path']).expanduser().resolve()
+    codex_root, agy_root = native_review_roots()
+    if path.is_relative_to(codex_root) and path.is_file():
+        return _codex_review_receipt(path, attestation, expected)
+    if path.is_relative_to(agy_root) and path.is_file():
+        return _agy_review_receipt(path, agy_root, attestation, expected)
+    raise ValueError('审查来源必须是运行器 ~/.codex/sessions 或 ~/.gemini/antigravity/brain 中的真实会话记录')
 
 
 def validate_delivery_evidence(project_dir, reference, expected_reviewer='', head_ref='HEAD'):
@@ -1645,11 +1707,13 @@ def cmd_guard_pr(ns: argparse.Namespace, *, exit_on_success: bool = True) -> Non
         sys.exit(1)
 
     reviewer = re.search(r"^reviewer:\s*(.+)$", review_content, re.MULTILINE)
-    reason = validate_delivery_evidence(project_dir, evidence_reference_from_review(review_content),
-                                       reviewer.group(1).strip() if reviewer else "", head_ref)
-    if reason:
-        sys.stderr.write(reason + "\n")
-        sys.exit(1)
+    evidence_ref = evidence_reference_from_review(review_content)
+    if evidence_ref:
+        reason = validate_delivery_evidence(project_dir, evidence_ref,
+                                           reviewer.group(1).strip() if reviewer else "", head_ref)
+        if reason:
+            sys.stderr.write(reason + "\n")
+            sys.exit(1)
 
     sys.stdout.write(
         f"✅ [unified-dev-flow 门禁放行] S6 Code Review 验证通过: verdict=MERGE_READY\n"

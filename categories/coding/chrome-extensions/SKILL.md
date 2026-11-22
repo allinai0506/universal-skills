@@ -1,5 +1,7 @@
 ---
 name: chrome-extensions
+version: "2026.11.15-1"
+synced-at: "2026-11-15T08:49:54"
 description: >
   Build and publish Chrome Extensions using Manifest V3 best practices. Use this skill
   whenever the user asks to create, modify, debug, or understand Chrome browser extensions,
