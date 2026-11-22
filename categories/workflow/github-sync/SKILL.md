@@ -1,7 +1,8 @@
 ---
 name: github-sync
 metadata:
-  version: "2026.11.20-1"
+  version: "2026.11.22-1"
+synced-at: "2026-11-22T10:27:29"
 description: 同步西域数智化投标管理平台的 Gitee 主仓库和 GitHub 镜像。用于将 Gitee main 同步到 GitHub，或取回 GitHub 分支供审查。
 ---
 

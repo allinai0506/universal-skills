@@ -1,5 +1,7 @@
 ---
 name: deep-module-design
+version: "2026.11.22-1"
+synced-at: "2026-11-22T10:27:29"
 description: Review or design a software module so that it provides substantial, cohesive functionality through the smallest clear interface that serves current use cases. Use when creating, refactoring, splitting, merging, or reviewing classes, packages, services, libraries, or APIs; especially when callers must understand implementation details, many narrow methods expose one workflow, or changes propagate across module boundaries. Do not use for purely local formatting or algorithm-only optimization.
 ---
 
