@@ -769,7 +769,11 @@ def native_review_roots():
     home = Path(pwd.getpwuid(os.getuid()).pw_dir)
     return (
         (home / '.codex/sessions').resolve(),
-        (home / '.gemini/antigravity/brain').resolve(),
+        (
+            (home / '.gemini/antigravity/brain').resolve(),
+            (home / '.gemini/antigravity-cli/brain').resolve(),
+            (home / 'Library/Application Support/Antigravity CLI Isolated/home/.gemini/antigravity-cli/brain').resolve(),
+        ),
     )
 
 
@@ -878,12 +882,16 @@ def runtime_review_receipt(attestation, expected):
     """
     from pathlib import Path
     path = Path(attestation['transcript_path']).expanduser().resolve()
-    codex_root, agy_root = native_review_roots()
+    codex_root, agy_roots = native_review_roots()
     if path.is_relative_to(codex_root) and path.is_file():
         return _codex_review_receipt(path, attestation, expected)
-    if path.is_relative_to(agy_root) and path.is_file():
-        return _agy_review_receipt(path, agy_root, attestation, expected)
-    raise ValueError('审查来源必须是运行器 ~/.codex/sessions 或 ~/.gemini/antigravity/brain 中的真实会话记录')
+    for agy_root in agy_roots:
+        if path.is_relative_to(agy_root) and path.is_file():
+            return _agy_review_receipt(path, agy_root, attestation, expected)
+    raise ValueError(
+        '审查来源必须是运行器 ~/.codex/sessions、~/.gemini/antigravity/brain、'
+        '~/.gemini/antigravity-cli/brain 或 Antigravity CLI Isolated brain 中的真实会话记录'
+    )
 
 
 def validate_delivery_evidence(project_dir, reference, expected_reviewer='', head_ref='HEAD'):
