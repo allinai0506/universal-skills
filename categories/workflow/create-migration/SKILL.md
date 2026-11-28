@@ -2,7 +2,7 @@
 name: create-migration
 version: "2026.09.14-1"
 synced-at: "2026-09-14T07:43:18"
-description: "创建 Flyway 数据库迁移脚本（MySQL 8.0），自动检测下一版本号、生成迁移 SQL 和回滚脚本、执行格式校验。当检测到新增或修改数据库表结构需求时自动触发。"
+description: "创建 Flyway 数据库迁移脚本（MySQL 8.0），自动检测下一版本号、生成迁移 SQL 和回滚脚本、执行格式校验。仅适用于 Flyway 工程（backend/src/main/resources/db/migration-mysql/ 布局）；采用其他迁移范式的仓库（如 Node migrate-*.js、schema.sql 全量自足）不适用，遵循项目自身迁移约定。"
 allowed-tools: Read, Write, Bash, Grep
 ---
 
@@ -36,7 +36,7 @@ ls backend/src/main/resources/db/migration-mysql/ | sort -V | tail -1
 ### 4. 验证
 
 ```bash
-bash .claude/skills/create-migration/scripts/validate-migration.sh \
+bash "$HOME/.agents/skills/create-migration/scripts/validate-migration.sh" \
   backend/src/main/resources/db/migration-mysql/V{version}__{description}.sql \
   backend/src/main/resources/db/rollback/migration-mysql/U{version}__{description}.sql
 ```
