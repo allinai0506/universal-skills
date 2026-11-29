@@ -1808,9 +1808,19 @@ sync_workflow_hooks() {
         warn "部分门禁源文件缺失，仅重链源齐全项，保留其余已部署门禁: $scripts_src"
     fi
     if (( ${#deploy_list[@]} )); then
-        success "已软链接门禁脚本到 $claude_scripts（实时跟随仓库源文件）"
+        success "已软链接门禁脚本到 ${claude_scripts}（实时跟随仓库源文件）"
     else
         warn "所有门禁源文件缺失，保留已部署门禁并跳过本轮部署"
+    fi
+    # 测试/临时目录隔离守卫：仅覆盖 UNIFIED_GATE_DIR 而未隔离 HOME 时，禁止改写真实宿主配置、
+    # 部署位登记簿和仓库 pre-push 钩子，避免把临时路径注入生产 Agent hooks。
+    if [[ -n "${UNIFIED_GATE_DIR:-}" && "${UNIFIED_GATE_ALLOW_REAL_HOME:-0}" != "1" ]]; then
+        local is_real_home
+        is_real_home="$(python3 -c 'import os, pwd; print("1" if os.path.realpath(os.environ.get("HOME", "")) == os.path.realpath(pwd.getpwuid(os.getuid()).pw_dir) else "0")')"
+        if [[ "$is_real_home" == "1" ]]; then
+            warn "UNIFIED_GATE_DIR 覆盖生效且 HOME 指向真实用户目录，跳过真实宿主配置、登记簿与仓库 pre-push 门禁修改（如需测试宿主配置请同时隔离 HOME）: $claude_scripts"
+            return 0
+        fi
     fi
     # 部署位登记簿：记录所有曾被本工具部署过的目录（存于稳定的默认目录，
     # 历史覆盖目录被删除后仍可识别迁移）；第三方目录不在簿，不会被冒认。
@@ -1819,8 +1829,6 @@ sync_workflow_hooks() {
 import os
 reg = os.path.expanduser("~/.claude/scripts/.unified-gate-deploy-dirs")
 cur = os.environ["UNIFIED_GATE_DIR"]
-with open("/tmp/peg-probe.txt", "a", encoding="utf-8") as _pf:
-    _pf.write(f"PYREG reg={reg} cur={cur!r}\n")
 os.makedirs(os.path.dirname(reg), exist_ok=True)
 try:
     with open(reg, "rb") as f:
