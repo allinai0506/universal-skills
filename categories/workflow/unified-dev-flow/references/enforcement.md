@@ -52,8 +52,13 @@ missing fields (falls back to session `default` + process cwd):
 
 ```bash
 mkdir -p ~/.claude/scripts
-cp scripts/entry-gate-check.py ~/.claude/scripts/
+ln -sfh "$PWD/scripts/entry-gate-check.py" ~/.claude/scripts/entry-gate-check.py
 ```
+
+`sync.sh` uses the same symlink deployment, so the canonical copy follows the
+repository working tree in real time — after a `git pull` there is no need to
+re-copy anything. The `ln -sfh` above is only for a manual first install
+without sync; re-running it is safe and re-points an existing deployment.
 
 All snippets below reference that canonical copy (cross-tool `~/.claude`
 paths are already the norm on a shared machine — e.g. Trae hooks calling
@@ -392,7 +397,7 @@ adapter (it also maps `workspacePaths[0]` → project dir and
 `session_id`):
 
 ```bash
-cp scripts/entry-gate-antigravity.py ~/.claude/scripts/
+ln -sfh "$PWD/scripts/entry-gate-antigravity.py" ~/.claude/scripts/entry-gate-antigravity.py
 ```
 
 `~/.gemini/config/hooks.json` (new file):
