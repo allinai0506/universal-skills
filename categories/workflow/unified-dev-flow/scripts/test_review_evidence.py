@@ -57,7 +57,11 @@ class EvidenceGateTest(unittest.TestCase):
         code=("import importlib.util; from pathlib import Path; "
               f"s=importlib.util.spec_from_file_location('gate', {str(SCRIPT)!r}); "
               "m=importlib.util.module_from_spec(s); s.loader.exec_module(m); "
-              f"m.native_review_root=lambda: Path({str(self.home / '.codex/sessions')!r}).resolve(); "
+              f"m.native_review_roots=lambda: ("
+              f"Path({str(self.home / '.codex/sessions')!r}).resolve(), ("
+              f"Path({str(self.home / '.gemini/antigravity/brain')!r}).resolve(), "
+              f"Path({str(self.home / '.gemini/antigravity-cli/brain')!r}).resolve(), "
+              f"Path({str(self.home / 'Library/Application Support/Antigravity CLI Isolated/home/.gemini/antigravity-cli/brain')!r}).resolve())); "
               f"m.main({argv!r})")
         return subprocess.run([sys.executable,'-c',code],cwd=self.root,env=self.env,input=stdin_text,text=True,capture_output=True)
 
@@ -92,7 +96,7 @@ class EvidenceGateTest(unittest.TestCase):
         self.env['UNIFIED_DEV_FLOW_SKIP_REVIEW']='1'
         self.assertNotEqual(self.run_gate('--guard-pr').returncode,0)
 
-    def bundle(self):
+    def _build_reports(self):
         import time
         stamp=time.time()-20
         source={'path':'fixture.py','sha256':digest(self.root/'fixture.py'),'line':1}
@@ -121,6 +125,10 @@ class EvidenceGateTest(unittest.TestCase):
             path=self.root/f'.omc/{skill}.json';path.write_text(json.dumps(data))
             self.reports[skill]=data;self.report_files[skill]=path
             refs[skill]={'path':str(path.relative_to(self.root)),'sha256':digest(path)}
+        return stamp,refs
+
+    def bundle(self):
+        stamp,refs=self._build_reports()
         native=self.home/'.codex/sessions/fixture.jsonl';native.parent.mkdir(parents=True)
         rows=[{'type':'response_item','payload':{'type':'function_call','namespace':'collaboration','name':'spawn_agent','call_id':'spawn'}},
               {'type':'response_item','payload':{'type':'function_call_output','call_id':'spawn','output':json.dumps({'task_name':'/root/reviewer'})}}]
@@ -142,9 +150,44 @@ class EvidenceGateTest(unittest.TestCase):
         self.bundle_file=self.root/'.omc/evidence.json'
         self.save_bundle()
 
-    def save_bundle(self):
+    def agy_bundle(self,brain_rel,subagent_brain_rel=None):
+        from datetime import datetime, timezone
+        stamp,refs=self._build_reports()
+        parent_id='11111111-1111-4111-8111-111111111111'
+        subagent_id='22222222-2222-4222-8222-222222222222'
+        native=self.home/brain_rel/parent_id/'.system_generated/logs/transcript.jsonl'
+        native.parent.mkdir(parents=True,exist_ok=True)
+        sub_root=self.home/(subagent_brain_rel or brain_rel)
+        subagent_transcript=sub_root/subagent_id/'.system_generated/logs/transcript.jsonl'
+        subagent_transcript.parent.mkdir(parents=True,exist_ok=True)
+        subagent_transcript.write_text(json.dumps({'step_index':0,'source':'SYSTEM','type':'SYSTEM_MESSAGE'})+'\n')
+        rows=[
+            {'step_index':1,'type':'PLANNER_RESPONSE','tool_calls':[{'name':'invoke_subagent'}]},
+            {'step_index':2,'type':'GENERIC','content':json.dumps({'conversationId':subagent_id})},
+        ]
+        attestations={}
+        reviewer=f'subagent:{subagent_id}'
+        for n,skill in enumerate(('google-code-review','production-risk-review')):
+            receipt={'skill':skill,'head':self.head,'diff_hash':self.diff,'report_sha256':refs[skill]['sha256'],
+                     'cleanup_sha256':refs['ai-slop-cleaner']['sha256'],
+                     'verification_sha256':refs['verification']['sha256'],'verdict':self.reports[skill]['verdict']}
+            if n: receipt['code_review_sha256']=refs['google-code-review']['sha256']
+            event=3+n
+            created_at=datetime.fromtimestamp(stamp+3+n,tz=timezone.utc).isoformat().replace('+00:00','Z')
+            rows.append({
+                'step_index':event,'source':'SYSTEM','type':'SYSTEM_MESSAGE','created_at':created_at,
+                'content':f'Subagent response (sender={subagent_id}):\nREVIEW_RECEIPT '+json.dumps(receipt),
+            })
+            attestations[skill]={'transcript_path':str(native),'event_id':event,'reviewer':reviewer}
+        native.write_text('\n'.join(json.dumps(r) for r in rows)+'\n')
+        self.native=native;self.rows=rows;self.agy_reviewer=reviewer
+        self.bundle_data={'version':1,'head':self.head,'diff_hash':self.diff,'reports':refs,'attestations':attestations}
+        self.bundle_file=self.root/'.omc/evidence.json'
+        self.save_bundle(reviewer=reviewer)
+
+    def save_bundle(self,reviewer='/root/reviewer'):
         self.bundle_file.write_text(json.dumps(self.bundle_data))
-        self.review.write_text(self.legacy.replace('fictional-reviewer','/root/reviewer')+
+        self.review.write_text(self.legacy.replace('fictional-reviewer',reviewer)+
             f'\ndiff_hash: {self.diff}\nevidence_bundle: .omc/evidence.json\nevidence_bundle_sha256: {digest(self.bundle_file)}\n')
 
     def test_negative_native_result_can_be_recorded_but_never_delivered(self):
@@ -250,6 +293,47 @@ class EvidenceGateTest(unittest.TestCase):
         p=self.run_gate('--guard-pr','--head-ref',self.head)
         self.assertNotEqual(p.returncode,0,p.stdout+p.stderr)
         self.assertIn('production-risk-review',p.stderr)
+
+    def test_antigravity_standard_brain_passes_and_records(self):
+        self.agy_bundle('.gemini/antigravity/brain')
+        p=self.run_gate('--record-review','--reviewer',self.agy_reviewer,'--evidence-bundle','.omc/evidence.json')
+        self.assertEqual(p.returncode,0,p.stderr)
+        p=self.run_gate('--guard-pr')
+        self.assertEqual(p.returncode,0,p.stderr)
+
+    def test_antigravity_cli_isolated_brain_passes_and_records(self):
+        self.agy_bundle('Library/Application Support/Antigravity CLI Isolated/home/.gemini/antigravity-cli/brain')
+        p=self.run_gate('--record-review','--reviewer',self.agy_reviewer,'--evidence-bundle','.omc/evidence.json')
+        self.assertEqual(p.returncode,0,p.stderr)
+        p=self.run_gate('--guard-pr')
+        self.assertEqual(p.returncode,0,p.stderr)
+
+    def test_antigravity_cross_root_subagent_blocked(self):
+        self.agy_bundle('.gemini/antigravity-cli/brain',subagent_brain_rel='.gemini/antigravity/brain')
+        p=self.run_gate('--guard-pr')
+        self.assertNotEqual(p.returncode,0,p.stdout+p.stderr)
+
+    def test_antigravity_outside_native_root_blocked(self):
+        self.agy_bundle('.gemini/other/brain')
+        p=self.run_gate('--guard-pr')
+        self.assertNotEqual(p.returncode,0,p.stdout+p.stderr)
+
+    def test_native_review_roots_anchors_pw_dir_and_includes_isolated(self):
+        import importlib.util, pwd
+        spec=importlib.util.spec_from_file_location('gate',str(SCRIPT))
+        mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
+        old_home=os.environ.get('HOME')
+        os.environ['HOME']=str(self.home)
+        try:
+            codex_root,agy_roots=mod.native_review_roots()
+        finally:
+            if old_home is None: os.environ.pop('HOME',None)
+            else: os.environ['HOME']=old_home
+        pw_home=Path(pwd.getpwuid(os.getuid()).pw_dir)
+        self.assertEqual(codex_root,(pw_home/'.codex/sessions').resolve())
+        self.assertIn((pw_home/'.gemini/antigravity/brain').resolve(),agy_roots)
+        self.assertIn((pw_home/'.gemini/antigravity-cli/brain').resolve(),agy_roots)
+        self.assertIn((pw_home/'Library/Application Support/Antigravity CLI Isolated/home/.gemini/antigravity-cli/brain').resolve(),agy_roots)
 
 if __name__ == '__main__':
     unittest.main()

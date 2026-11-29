@@ -769,7 +769,11 @@ def native_review_roots():
     home = Path(pwd.getpwuid(os.getuid()).pw_dir)
     return (
         (home / '.codex/sessions').resolve(),
-        (home / '.gemini/antigravity/brain').resolve(),
+        (
+            (home / '.gemini/antigravity/brain').resolve(),
+            (home / '.gemini/antigravity-cli/brain').resolve(),
+            (home / 'Library/Application Support/Antigravity CLI Isolated/home/.gemini/antigravity-cli/brain').resolve(),
+        ),
     )
 
 
@@ -878,12 +882,16 @@ def runtime_review_receipt(attestation, expected):
     """
     from pathlib import Path
     path = Path(attestation['transcript_path']).expanduser().resolve()
-    codex_root, agy_root = native_review_roots()
+    codex_root, agy_roots = native_review_roots()
     if path.is_relative_to(codex_root) and path.is_file():
         return _codex_review_receipt(path, attestation, expected)
-    if path.is_relative_to(agy_root) and path.is_file():
-        return _agy_review_receipt(path, agy_root, attestation, expected)
-    raise ValueError('审查来源必须是运行器 ~/.codex/sessions 或 ~/.gemini/antigravity/brain 中的真实会话记录')
+    for agy_root in agy_roots:
+        if path.is_relative_to(agy_root) and path.is_file():
+            return _agy_review_receipt(path, agy_root, attestation, expected)
+    raise ValueError(
+        '审查来源必须是运行器 ~/.codex/sessions、~/.gemini/antigravity/brain、'
+        '~/.gemini/antigravity-cli/brain 或 Antigravity CLI Isolated brain 中的真实会话记录'
+    )
 
 
 def validate_delivery_evidence(project_dir, reference, expected_reviewer='', head_ref='HEAD'):
@@ -1708,12 +1716,23 @@ def cmd_guard_pr(ns: argparse.Namespace, *, exit_on_success: bool = True) -> Non
 
     reviewer = re.search(r"^reviewer:\s*(.+)$", review_content, re.MULTILINE)
     evidence_ref = evidence_reference_from_review(review_content)
-    if evidence_ref:
-        reason = validate_delivery_evidence(project_dir, evidence_ref,
-                                           reviewer.group(1).strip() if reviewer else "", head_ref)
-        if reason:
-            sys.stderr.write(reason + "\n")
-            sys.exit(1)
+    if not evidence_ref:
+        # Delivery evidence v1：legacy 无 bundle 工件一律无效，不能仅凭
+        # diff_hash + Markdown 声明放行（manifest：缺少 bundle 必须重审出证）
+        msg = (
+            "⛔ [unified-dev-flow 门禁阻断]: 评审工件缺少 evidence bundle，legacy 工件无效！\n"
+            f"  文件: {review_path}\n"
+            "  Markdown 声明与 diff_hash 不能替代交付证据：必须由独立审查子代理产出原生回执，\n"
+            "  经 --record-review --evidence-bundle 落盘证据包后，方可重新推送/创建 PR。\n"
+        )
+        sys.stderr.write(msg + "\n")
+        log_block("guard-pr-legacy-no-bundle", ns.session_id or "default", project_dir, "review artifact has no evidence bundle")
+        sys.exit(1)
+    reason = validate_delivery_evidence(project_dir, evidence_ref,
+                                       reviewer.group(1).strip() if reviewer else "", head_ref)
+    if reason:
+        sys.stderr.write(reason + "\n")
+        sys.exit(1)
 
     sys.stdout.write(
         f"✅ [unified-dev-flow 门禁放行] S6 Code Review 验证通过: verdict=MERGE_READY\n"
