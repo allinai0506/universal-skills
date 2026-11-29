@@ -1,6 +1,6 @@
 # SKILLS-INDEX
 
-> 技能来源速查表 · 自动生成于 2026-11-22 10:27 · 共 93 个一级技能。
+> 技能来源速查表 · 自动生成于 2026-11-29 12:22 · 共 93 个一级技能。
 > 按「来源」检索：公开技能包（外部大神编写的成套技能） / 自建・单个技能。
 > 技能由 AI 按 description 自动触发，无需记住名字。
 
@@ -70,7 +70,7 @@ _需求→规格→工单→实现→验证的完整工程闭环_
 | --- | --- |
 | `code-review` | 按规范与需求双轴并行审查分支改动并对比报告 |
 | `domain-modeling` | 沉淀领域术语并记录架构决策以构建统一语言 |
-| `enterprise-ontology-as-code` | Build and continuously evolve a versioned, validated, executable ontology/ asset layer for enterprise software. Use for greenfield bootstrap on new repos, READ_ONLY brownfield discovery on existing repos, cross-system capabilities needing objects/relations/states/actions/policies contracts, fixing semantic drift across frontend/backend/database, establishing a shared semantic layer for multi-agent systems with context projections, or proposing evidence-based ontology evolution (OEP) with diff, golden tests and human review. |
+| `enterprise-ontology-as-code` | Build and continuously evolve a versioned, validated, executable ontology/ asset layer for enterprise software. Use for greenfield bootstrap on new repos, READ_ONLY brownfield discovery on existing repos, cross-system capabilities needing objects/relations/states/actions/policies contracts, fixing semantic drift across frontend/backend/database, establishing a shared semantic layer for multi-agent systems with context projections, or proposing evidence-based ontology evolution (OEP) with diff, golden tests and human review. Do NOT trigger when the target repo's ontology layer is frozen or archived by an explicit recorded decision (e.g. docs/archive/ontology/ plus a wiki note): treat it as read-only history and follow the project's own docs instead. |
 | `prototype` | 构建一次性原型验证设计方案与逻辑是否合理 |
 | `to-spec` | 把当前对话综合成规格并发布到问题跟踪器 |
 
@@ -96,7 +96,7 @@ _前端界面设计技能_
 | 技能 | 用途 |
 | --- | --- |
 | `frontend-design` | 打造高质量且有辨识度的前端界面 |
-| `modern-web-guidance` | Search tool for modern web development best practices. MANDATORY: Execute FIRST for all HTML/CSS and clientside JS tasks. Do NOT skip — web APIs evolve rapidly and training weights contain obsolete patterns. Trigger immediately for: modals/dialogs/popovers, tables, dark mode, anchor positioning, container queries, view transitions, scroll-driven animations, parallax/reveals, forms, validation, autofill, accessibility, custom selects, scrollbars, CWV (LCP, INP, CLS), content-visibility, fetch priority, image optimization, security, passkeys, HTML sanitization, web components, dates/timezones, built-in AI, WebAssembly, standard HTML/CSS/DOM in frameworks, etc. DO NOT trigger for: backend (SQL, ORMs, API routes), infra/scripts (CI/CD, Docker, Actions, Python/Go, Git), or tooling/trivial (Vite, tsconfig, ESLint, tests, copy/renames, 3P docs), etc. |
+| `modern-web-guidance` | Search tool for modern web development best practices. MANDATORY: Execute FIRST for HTML/CSS and clientside JS tasks that touch raw web APIs. Do NOT skip — web APIs evolve rapidly and training weights contain obsolete patterns. Trigger immediately for: modals/dialogs/popovers, tables, dark mode, anchor positioning, container queries, view transitions, scroll-driven animations, parallax/reveals, forms, validation, autofill, accessibility, custom selects, scrollbars, CWV (LCP, INP, CLS), content-visibility, fetch priority, image optimization, security, passkeys, HTML sanitization, web components, dates/timezones, built-in AI, WebAssembly, standard HTML/CSS/DOM in frameworks, etc. DO NOT trigger for: backend (SQL, ORMs, API routes), infra/scripts (CI/CD, Docker, Actions, Python/Go, Git), or tooling/trivial (Vite, tsconfig, ESLint, tests, copy/renames, 3P docs), etc. Scope: raw web-API surface work (vanilla or framework code). Skip routine framework component/style work with no new web-API. |
 | `motion-design` | Applies motion design principles to create emotionally-driven, technically sound animations and transitions. Provides timing, easing, choreography, and Disney animation principles adapted for UI. Use when creating animations, transitions, micro-interactions, loading states, page transitions, scroll-triggered effects, or any motion work. Works with CSS, Framer Motion, GSAP, Lottie, Spring, or any animation system. |
 | `snapping-ui-to-grid` | Use when building, modifying, or reviewing any page-level UI layout — list pages, form pages, dashboards, drawers, or modal content. Triggers include new page scaffolds, UI/UX polish passes, review comments about misaligned edges, uneven toolbar control heights, ragged number columns, misplaced primary buttons, or arbitrary spacing values. |
 | `ui-ux-pro-max` | 覆盖多风格多栈的 UI/UX 设计智能库 |
@@ -186,7 +186,7 @@ _开发流程_
 | `blueprint-e2e` | 针对飞书产品蓝图的每一个小节（小节粒度，如 4.2.1、4.3.2），独立编写和执行 Playwright E2E 测试， 验证功能实现是否符合蓝图需求。测试即文档——E2E 测试是对蓝图需求的机器可执行描述。 触发场景：用户提到"E2E 测试蓝图书"、"做蓝图的 E2E"、"测试某小节"、"e2e 覆盖"、"推进 E2E"、 "验证蓝图测试覆盖"、"blueprint E2E"、"蓝图书 e2e"、"补充测试覆盖"、"测试即文档"。 与 blueprint-driven-development 的区别：后者负责"实现"功能，本技能负责"验证"实现是否符合蓝图。 核心原则：每个蓝图小节必须有对应 E2E spec，不存在 = 未完成。 含测试覆盖缺口检测、Playwright 脚本自动生成辅助、CI 门禁绑定。 |
 | `brainstorming` | 创造性工作前探索用户意图、需求与设计 |
 | `cow-sandbox` | Use when starting non-trivial coding tasks that require workspace isolation without the overhead, branch locks, or residue of git worktrees. Uses macOS APFS (cp -cR) / Linux reflink copy-on-write snapshots for instant, zero-cost sandbox isolation. |
-| `create-migration` | 创建 Flyway 数据库迁移脚本（MySQL 8.0），自动检测下一版本号、生成迁移 SQL 和回滚脚本、执行格式校验。当检测到新增或修改数据库表结构需求时自动触发。 |
+| `create-migration` | 创建 Flyway 数据库迁移脚本（MySQL 8.0），自动检测下一版本号、生成迁移 SQL 和回滚脚本、执行格式校验。仅适用于 Flyway 工程（backend/src/main/resources/db/migration-mysql/ 布局）；采用其他迁移范式的仓库（如 Node migrate-*.js、schema.sql 全量自足）不适用，遵循项目自身迁移约定。 |
 | `dispatching-parallel-agents` | 并行派发相互独立的任务给多个代理 |
 | `executing-plans` | 在独立会话按检查点执行书面实现计划 |
 | `github-sync` | 同步西域数智化投标管理平台的 Gitee 主仓库和 GitHub 镜像。用于将 Gitee main 同步到 GitHub，或取回 GitHub 分支供审查。 |
@@ -204,7 +204,7 @@ _开发流程_
 | `unified-dev-flow` | 当开始非简单的功能开发、修 bug、重构或迁移，需要决定走哪些阶段、调用哪些技能、走多深时使用。当用户问该用什么流程或技能时使用。触发词：统一流程 / 标准流程 / 开发流程 / 完整流程 / 走流程 / 端到端开发 / 该用什么技能 / 帮我选流程 / 怎么推进这个需求 / 规范流程。Use when deciding which dev workflow/skills to use for a non-trivial coding task. |
 | `using-git-worktrees` | 用 git worktree 创建隔离的开发工作区 |
 | `verification-before-completion` | 声明完成前先运行验证命令并确认结果 |
-| `wiki` | LLM Wiki — persistent markdown knowledge base that compounds across sessions (Karpathy model) |
+| `wiki` | 项目知识库（存储于当前项目 .omc/wiki/，git 不入库）。全部操作 = 直接文件读写（Read/Write/Edit/Glob/Grep），不依赖任何专用工具。用于沉淀会话知识、回答"当时怎么定的"、维护页面与索引。 |
 | `writing-plans` | 动代码前为多步任务编写实现计划 |
 | `xiyu-code-review` | 按西域投标平台规范审查 PR 的架构与安全 |
 | `xiyu-mode` | 西域投标管理平台专属模式（质疑复用优先+SpecKit流程+FP-Java+多Agent收尾） |
