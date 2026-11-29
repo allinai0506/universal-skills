@@ -1,7 +1,7 @@
 ---
 name: six-step-finish
-version: "2026.09.14-1"
-synced-at: "2026-09-14T07:43:18"
+version: "2026.11.28-3"
+synced-at: "2026-11-28T23:38:27"
 description: Use when implementation is complete and a development branch needs to be finished — knowledge capture, wiki checkpoint, merge confirmation, anchor sync, branch validation, hygiene cleanup. Merge confirmation is forge-optional (Gitee / GitHub / GitLab / local-only) and the anchor branch is parameterized, so it works in any project. A project-specific finish script (e.g. xiyu scripts/agent-finish-task.sh) takes precedence when present.
 ---
 
@@ -19,7 +19,7 @@ description: Use when implementation is complete and a development branch needs 
 
 | 步骤 | 内容 | 执行者 |
 |---|---|---|
-| 1 知识沉淀 | Bug 根因追加到 lessons-learned，新知识回填 wiki/文档 | Agent 调用 `knowledge-capture` |
+| 1 知识沉淀 | Bug 根因与新知识回填**持久检出**的项目 wiki（`.omc/wiki/`） | Agent 按 `wiki` 技能直接写文件（新页 + index + log） |
 | 2 Wiki checkpoint | 判定本次是否产生了必须回填的新知识，逐项确认 | 脚本（`.wiki/` 存在时） |
 | 3 合并确认 | 核验分支确实已合入 base：git 三重检查 + 可选 forge 复核 | 脚本 |
 | 4 锚点同步 | 切回锚点/基准分支并 rebase 到最新 base | 脚本 |
@@ -28,9 +28,12 @@ description: Use when implementation is complete and a development branch needs 
 
 ## Agent 职责（脚本之外）
 
-1. **先沉淀再收尾。** 步骤 1 必须在运行脚本之前完成：调用了
-   `knowledge-capture`、回填了 lessons-learned / wiki。脚本只做提醒与确认，
-   不会替你写知识。
+1. **先沉淀再收尾，且必须落在持久检出行。** 步骤 1 必须在运行脚本之前完成：
+   调用 `wiki` 技能回填项目 wiki（`.omc/wiki/`）。注意 `.omc/` 不入 Git——若当前在
+   一次性隔离工作区（任务 worktree / CoW 沙箱），必须把知识写到**合并后仍会保留的
+   项目主检出**（如锚点检出）的 `.omc/wiki/`；需要随代码长期留存的成体系知识改走
+   `knowledge-capture` 写 `docs/` 并随提交入库。清理开始前逐项核验落盘（读回页面
+   确认存在），否则工作区删除后知识不可找回。脚本只做提醒与确认，不会替你写知识。
 2. **不要用本技能做合入。** 未推送、未提 PR、未合入的分支会被脚本拒绝清理
    （`⛔ 尚未合入`）。此时停下来，先走项目的 PR 流程，不要找绕过办法。
 3. **丢弃工作没有脚本通道。** 若用户明确要求丢弃未合入的工作，逐字确认
