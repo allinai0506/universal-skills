@@ -318,6 +318,18 @@ class EvidenceGateTest(unittest.TestCase):
         p=self.run_gate('--guard-pr')
         self.assertNotEqual(p.returncode,0,p.stdout+p.stderr)
 
+    def test_antigravity_subagent_own_transcript_gives_clear_error(self):
+        brain_rel='Library/Application Support/Antigravity CLI Isolated/home/.gemini/antigravity-cli/brain'
+        self.agy_bundle(brain_rel)
+        subagent_id=self.agy_reviewer.removeprefix('subagent:')
+        own_transcript=self.home/brain_rel/subagent_id/'.system_generated/logs/transcript.jsonl'
+        for v in self.bundle_data['attestations'].values():
+            v['transcript_path']=str(own_transcript)
+        self.save_bundle(reviewer=self.agy_reviewer)
+        p=self.run_gate('--guard-pr')
+        self.assertNotEqual(p.returncode,0,p.stdout+p.stderr)
+        self.assertIn('transcript_path 必须是主会话（父会话）记录',p.stderr)
+
     def test_native_review_roots_anchors_pw_dir_and_includes_isolated(self):
         import importlib.util, pwd
         spec=importlib.util.spec_from_file_location('gate',str(SCRIPT))

@@ -831,8 +831,10 @@ def _agy_review_receipt(path, agy_root, attestation, expected):
     if not re.fullmatch(r'[A-Za-z0-9-]+', subagent_id):
         raise ValueError('无效的 Antigravity 子代理 ID')
     subagent_transcript = (agy_root / subagent_id / '.system_generated/logs/transcript.jsonl').resolve()
-    if not subagent_transcript.is_relative_to(agy_root) or not subagent_transcript.is_file() or subagent_transcript == path:
+    if not subagent_transcript.is_relative_to(agy_root) or not subagent_transcript.is_file():
         raise ValueError('找不到独立子代理的 Antigravity 会话记录')
+    if subagent_transcript == path:
+        raise ValueError('transcript_path 必须是主会话（父会话）记录，不能填子代理自身的会话记录')
 
     saw_invoke = False
     spawned_ids = set()
