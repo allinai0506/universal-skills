@@ -249,9 +249,11 @@ Markdown declarations and a free `--risk-verdict PASS` do not prove execution.
 commit, hashed stage reports/logs, and native independent-review result events
 before producing an artifact. Missing fingerprints, evidence or runtime adapters
 block delivery; do not use skip environment variables or fabricate a transcript.
-The initial native-result adapter supports Codex; unsupported runtimes require
-an adapter rather than a silent fallback. The gate checks evidence completeness
-and provenance, while independent reviewers judge substantive sufficiency.
+The native-result adapters currently support Codex and Antigravity (IDE, CLI, and
+CLI Isolated brain roots; see [enforcement.md](references/enforcement.md#delivery-evidence-v1-2026-11-07-hardening));
+other unsupported runtimes require an adapter rather than a silent fallback. The
+gate checks evidence completeness and provenance, while independent reviewers judge
+substantive sufficiency.
 
 ## Delivery Limits
 
