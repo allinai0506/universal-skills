@@ -1,11 +1,6 @@
 ---
 name: google-code-review
-description: |
-  Invoke when the user wants their code or code changes reviewed for quality and correctness.
-  This covers PRs, diffs, patches, classes, functions, and files — any language.
-  Triggers on phrasing like 'review my PR/diff/code', 'check my approach', 'take a look at my changes',
-  'does this look right?', '审一下代码', '帮我 review', and similar requests in any language.
-  Not for: non-code content, syntax-only checks, or config files.
+description: "Review PRs, diffs, classes, or files for quality and correctness (review my PR/diff/code, 审一下代码, 帮我 review). Not for non-code content, syntax-only checks, or config files."
 ---
 
 # Google Style Code Review

@@ -1,14 +1,6 @@
 ---
 name: cog-4d-audit
-description: >
-  Activate when the user wants to audit code that already passes CI/tests — they
-  express unease about hidden logic defects, suspect self-referential paradoxes,
-  boundary incompleteness, second-order effects, or want verification beyond
-  what test greenlights provide. Triggers on explicit framework requests (Cog-4D,
-  P-S-E-S, 四维/破防式/深度/自指审查, 审计报告) and on implicit intent: "tests
-  pass but not confident", "check for hidden flaws", "verify logic completeness".
-  Does NOT trigger for syntax, formatting, tests, Dockerfiles, CSS, renaming,
-  CI configs, SQL optimization, or basic API usage.
+description: "Deep logic audit for code that passes tests but feels risky (Cog-4D, P-S-E-S, 四维/破防式/深度/自指审查, hidden flaws, boundary/paradox checks). Not for formatting, CSS, CI, or routine syntax."
 compatibility:
   - Requires: git diff / PR diff access, source code reading tools
   - Language: 中文为主（保留英文术语）

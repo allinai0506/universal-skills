@@ -2,7 +2,7 @@
 name: six-step-finish
 version: "2026.11.28-3"
 synced-at: "2026-11-28T23:38:27"
-description: Use when implementation is complete and a development branch needs to be finished — knowledge capture, wiki checkpoint, merge confirmation, anchor sync, branch validation, hygiene cleanup. Merge confirmation is forge-optional (Gitee / GitHub / GitLab / local-only) and the anchor branch is parameterized, so it works in any project. A project-specific finish script (e.g. xiyu scripts/agent-finish-task.sh) takes precedence when present.
+description: "Finish a completed dev branch: knowledge capture, wiki checkpoint, forge-optional merge confirmation, anchor sync, branch validation, and cleanup. Project finish scripts take precedence."
 ---
 
 # Six-Step Finish（六步收尾）

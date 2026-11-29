@@ -2,7 +2,7 @@
 name: performance-tuning
 version: "2026.11.28-2"
 synced-at: "2026-11-28T23:05:40"
-description: "Use when optimizing code for speed, memory, or throughput - high CPU usage, GC pressure, slow hot paths, lock contention, excessive object allocation, or when designing performance-critical Java/backend code. Covers estimation, measurement (JMH/profiling), GC optimization, API design, concurrency, and serialization. Scope: JVM/Java backends — Node.js/miniprogram projects skip this skill."
+description: "Optimize JVM/Java backend speed, memory, GC pressure, lock contention, or throughput (JMH/profiling, allocation, concurrency). Skip for Node.js/miniprogram projects."
 ---
 
 # Code Performance Tuning

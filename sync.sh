@@ -21,9 +21,27 @@ warn() { echo -e "${YELLOW}⚠${NC} $1"; }
 error() { echo -e "${RED}✗${NC} $1"; }
 info() { echo -e "${CYAN}→${NC} $1"; }
 
-# 已合并/别名技能：保留源码目录，但不同步为独立入口，避免工具侧重复触发。
+# 已合并/别名/收拢的子技能：保留源码目录，但不同步为独立顶层入口，避免工具侧重复触发或浪费上下文预算。
+# - google-style-code-review: 已合并到 google-code-review
+# - speckit-*: 已收拢到单入口路由技能 `speckit`（由 unified-dev-flow 或 `speckit` 按需读取原 SKILL.md）
 DUPLICATE_SKILL_NAMES=(
     "google-style-code-review"
+    "speckit-agent-context-update"
+    "speckit-analyze"
+    "speckit-checklist"
+    "speckit-clarify"
+    "speckit-constitution"
+    "speckit-converge"
+    "speckit-git-commit"
+    "speckit-git-feature"
+    "speckit-git-initialize"
+    "speckit-git-remote"
+    "speckit-git-validate"
+    "speckit-implement"
+    "speckit-plan"
+    "speckit-specify"
+    "speckit-tasks"
+    "speckit-taskstoissues"
 )
 
 # 已删除的过期技能：即使项目/工具副本里还有残留，也绝不重新 import。
@@ -53,7 +71,15 @@ is_stale_orphan() {
 
 # 项目专用技能：格式为 "技能名:项目名匹配模式"，匹配模式支持 bash 通配符
 # 这些技能不会同步到全局目录，只会同步到项目名匹配的项目级 skills 目录
-PROJECT_ONLY_SKILLS=()
+PROJECT_ONLY_SKILLS=(
+    "xiyu-server-deploy:xiyu*"
+    "xiyu-code-review:xiyu*"
+    "xiyu-mode:xiyu*"
+    "github-sync:xiyu*"
+    "blueprint-driven-development:xiyu*"
+    "blueprint-e2e:xiyu*"
+    "create-migration:xiyu*"
+)
 
 is_duplicate_skill_name() {
     local skill_name="$1"
@@ -871,8 +897,8 @@ sync_claude_projects() {
                         fi
                     fi
                     # 项目级 .agents 去重：用户级已有则跳过（防 Codex USER+REPO 双条目）；
-                    # 用户级缺失时仍拷贝兜底。第1步已清掉旧副本，不会残留。
-                    if [ "$dir_name" = ".agents" ] && is_user_level_agent_skill "$skill_name"; then
+                    # project-only 技能不在用户级保留，直接拷贝到匹配项目（不依赖 sync_zcode 执行顺序）。
+                    if [ "$dir_name" = ".agents" ] && ! is_project_only_skill "$skill_name" && is_user_level_agent_skill "$skill_name"; then
                         shared_skipped=$((shared_skipped + 1))
                         continue
                     fi

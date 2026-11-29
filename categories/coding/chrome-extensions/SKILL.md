@@ -2,17 +2,7 @@
 name: chrome-extensions
 version: "2026.11.15-1"
 synced-at: "2026-11-15T08:49:54"
-description: >
-  Build and publish Chrome Extensions using Manifest V3 best practices. Use this skill
-  whenever the user asks to create, modify, debug, or understand Chrome browser extensions,
-  add-ons, or anything involving the Chrome Extensions API. Trigger on mentions of: 'Chrome
-  extension', 'browser extension', 'manifest.json', 'content script', 'service worker' (in
-  browser context), 'popup' (in browser extension context), 'side panel', 'chrome.* API',
-  'declarativeNetRequest', 'omnibox', 'context menu' (in extension context), 'userScripts',
-  'user script', 'script manager', or any request to build functionality that integrates with
-  the Chrome browser UI. Also trigger for publishing to the Chrome Web Store: 'publish
-  extension', preparing an extension for publishing, responding to a review rejection, writing
-  permission justifications, or drafting a privacy policy.
+description: "Build, debug, and publish Chrome Extensions (Manifest V3): manifest.json, content scripts, service workers, popup/side panel, chrome.* APIs, declarativeNetRequest, userScripts, and Chrome Web Store publishing."
 ---
 
 # Chrome Extensions

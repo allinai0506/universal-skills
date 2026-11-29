@@ -2,7 +2,7 @@
 name: modern-web-guidance
 version: "2026.11.28-4"
 synced-at: "2026-11-28T23:45:52"
-description: "Search tool for modern web development best practices. MANDATORY: Execute FIRST for HTML/CSS and clientside JS tasks that touch raw web APIs. Do NOT skip — web APIs evolve rapidly and training weights contain obsolete patterns. Trigger immediately for: modals/dialogs/popovers, tables, dark mode, anchor positioning, container queries, view transitions, scroll-driven animations, parallax/reveals, forms, validation, autofill, accessibility, custom selects, scrollbars, CWV (LCP, INP, CLS), content-visibility, fetch priority, image optimization, security, passkeys, HTML sanitization, web components, dates/timezones, built-in AI, WebAssembly, standard HTML/CSS/DOM in frameworks, etc. DO NOT trigger for: backend (SQL, ORMs, API routes), infra/scripts (CI/CD, Docker, Actions, Python/Go, Git), or tooling/trivial (Vite, tsconfig, ESLint, tests, copy/renames, 3P docs), etc. Scope: raw web-API surface work (vanilla or framework code). Skip routine framework component/style work with no new web-API."
+description: "Search modern web best practices FIRST for raw HTML/CSS/DOM/Web APIs (popovers, anchor positioning, container queries, view transitions, forms, CWV, passkeys, WebAssembly). Skip backend, infra, tooling, and routine framework components."
 ---
 
 # Modern Web Guidance

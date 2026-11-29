@@ -1,6 +1,6 @@
 ---
 name: root-cause-hunter
-description: Debug complex bugs by tracing backwards through call chains to find "patient zero" - the first line that caused the problem. Use when normal debugging fails, bugs are hard to reproduce, or you need to prove why a bug MUST happen (not guessing). 根因分析, 零号病人定位, 状态回溯, 逆向追踪, 深度调试. Escalation path AFTER systematic-debugging — not the first debugging entry.
+description: "Trace complex bugs backwards through call chains to find patient zero (根因分析/零号病人/状态回溯/逆向追踪). Escalation path after systematic-debugging."
 ---
 
 # Root Cause Hunter（根因猎手）

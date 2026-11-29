@@ -31,9 +31,9 @@ _编码规范与模式_
 | --- | --- |
 | `ai-release-engineer` | Use when AI-generated code is ready for validation, merge, release, or production deployment; before PR merge verification, test/UAT/production promotion, canary or full rollout, or post-release rollback decisions. |
 | `api-design` | 设计生产级 REST API 并规范命名、状态码与分页 |
-| `chrome-extensions` | Build and publish Chrome Extensions using Manifest V3 best practices. Use this skill whenever the user asks to create, modify, debug, or understand Chrome browser extensions, add-ons, or anything involving the Chrome Extensions API. Trigger on mentions of: 'Chrome extension', 'browser extension', 'manifest.json', 'content script', 'service worker' (in browser context), 'popup' (in browser extension context), 'side panel', 'chrome.* API', 'declarativeNetRequest', 'omnibox', 'context menu' (in extension context), 'userScripts', 'user script', 'script manager', or any request to build functionality that integrates with the Chrome browser UI. Also trigger for publishing to the Chrome Web Store: 'publish extension', preparing an extension for publishing, responding to a review rejection, writing permission justifications, or drafting a privacy policy. |
+| `chrome-extensions` | Build, debug, and publish Chrome Extensions (Manifest V3): manifest.json, content scripts, service workers, popup/side panel, chrome.* APIs, declarativeNetRequest, userScripts, and Chrome Web Store publishing. |
 | `clean-code-behavior-preserving-refactoring` | 行为保持重构：删减优先、合并重复并证明行为未变（含原极简重构策略） |
-| `deep-module-design` | Review or design a software module so that it provides substantial, cohesive functionality through the smallest clear interface that serves current use cases. Use when creating, refactoring, splitting, merging, or reviewing classes, packages, services, libraries, or APIs; especially when callers must understand implementation details, many narrow methods expose one workflow, or changes propagate across module boundaries. Do not use for purely local formatting or algorithm-only optimization. |
+| `deep-module-design` | Design or refactor modules for high cohesion and minimal interfaces when callers leak internals, workflows fragment across narrow methods, or changes ripple across boundaries. Not for formatting or micro-optimizations. |
 | `performance-tuning` | 针对高 CPU、内存与锁竞争场景做性能优化 |
 | `self-verifying-tests` | 编写跨层自验证测试核对 UI、数据库与代码一致性 |
 | `test-driven-development` | 实现功能前先写失败测试并遵循 TDD 方法论 |
@@ -45,7 +45,7 @@ _调试方法论_
 | 技能 | 用途 |
 | --- | --- |
 | `paranoid-debugging` | 对生产关键代码做证据驱动的高强度再验证 |
-| `root-cause-debugging` | Diagnose and close software bugs with causal proof, bounded prevention, and anti-regression gates. Use when dealing with repeated regressions, shallow patches (治标不治本), multi-cause defects, incident postmortems, or reviewing claimed root-cause fixes. Not for routine feature code, simple single-step bugs (use systematic-debugging), or deep stack peeling without test harnesses (use root-cause-hunter). |
+| `root-cause-debugging` | Close bugs with causal proof, bounded prevention, and anti-regression gates for repeated regressions, shallow patches (治标不治本), or postmortems. Simple bugs use systematic-debugging; deep traces use root-cause-hunter. |
 | `root-cause-hunter` | 逆向追踪调用链定位问题源头并证明 bug 必然发生 |
 | `systematic-debugging` | 遇到 bug 或异常时先系统诊断再提出修复方案 |
 
@@ -65,7 +65,7 @@ _mattpocock 工程技能_
 | --- | --- |
 | `code-review` | 按规范与需求双轴并行审查分支改动并对比报告 |
 | `domain-modeling` | 沉淀领域术语并记录架构决策以构建统一语言 |
-| `enterprise-ontology-as-code` | Build and continuously evolve a versioned, validated, executable ontology/ asset layer for enterprise software. Use for greenfield bootstrap on new repos, READ_ONLY brownfield discovery on existing repos, cross-system capabilities needing objects/relations/states/actions/policies contracts, fixing semantic drift across frontend/backend/database, establishing a shared semantic layer for multi-agent systems with context projections, or proposing evidence-based ontology evolution (OEP) with diff, golden tests and human review. Do NOT trigger when the target repo's ontology layer is frozen or archived by an explicit recorded decision (e.g. docs/archive/ontology/ plus a wiki note): treat it as read-only history and follow the project's own docs instead. |
+| `enterprise-ontology-as-code` | Build and evolve a versioned, executable ontology/ asset layer (objects, relations, states, actions, policies, projections, OEP). Skip when the repo ontology is explicitly frozen/archived. |
 | `prototype` | 构建一次性原型验证设计方案与逻辑是否合理 |
 | `to-spec` | 把当前对话综合成规格并发布到问题跟踪器 |
 
@@ -123,6 +123,7 @@ _Spec Kit 需求规范与工单套件_
 
 | 技能 | 用途 |
 | --- | --- |
+| `speckit` | Spec Kit workflow router (specify, clarify, plan, tasks, analyze, checklist, converge, implement, constitution, and git helpers). Use when unified-dev-flow routes to spec_backend=speckit or when running any speckit-* command. |
 | `speckit-agent-context-update` | Refresh the managed Spec Kit section in coding agent context file(s) |
 | `speckit-analyze` | Perform a non-destructive cross-artifact consistency and quality analysis across spec.md, plan.md, and tasks.md after task generation. |
 | `speckit-checklist` | Generate a custom checklist for the current feature based on user requirements. |
@@ -154,9 +155,9 @@ _前端设计_
 | 技能 | 用途 |
 | --- | --- |
 | `frontend-design` | 打造高质量且有辨识度的前端界面 |
-| `modern-web-guidance` | Search tool for modern web development best practices. MANDATORY: Execute FIRST for HTML/CSS and clientside JS tasks that touch raw web APIs. Do NOT skip — web APIs evolve rapidly and training weights contain obsolete patterns. Trigger immediately for: modals/dialogs/popovers, tables, dark mode, anchor positioning, container queries, view transitions, scroll-driven animations, parallax/reveals, forms, validation, autofill, accessibility, custom selects, scrollbars, CWV (LCP, INP, CLS), content-visibility, fetch priority, image optimization, security, passkeys, HTML sanitization, web components, dates/timezones, built-in AI, WebAssembly, standard HTML/CSS/DOM in frameworks, etc. DO NOT trigger for: backend (SQL, ORMs, API routes), infra/scripts (CI/CD, Docker, Actions, Python/Go, Git), or tooling/trivial (Vite, tsconfig, ESLint, tests, copy/renames, 3P docs), etc. Scope: raw web-API surface work (vanilla or framework code). Skip routine framework component/style work with no new web-API. |
-| `motion-design` | Applies motion design principles to create emotionally-driven, technically sound animations and transitions. Provides timing, easing, choreography, and Disney animation principles adapted for UI. Use when creating animations, transitions, micro-interactions, loading states, page transitions, scroll-triggered effects, or any motion work. Works with CSS, Framer Motion, GSAP, Lottie, Spring, or any animation system. |
-| `snapping-ui-to-grid` | Use when building, modifying, or reviewing any page-level UI layout — list pages, form pages, dashboards, drawers, or modal content. Triggers include new page scaffolds, UI/UX polish passes, review comments about misaligned edges, uneven toolbar control heights, ragged number columns, misplaced primary buttons, or arbitrary spacing values. |
+| `modern-web-guidance` | Search modern web best practices FIRST for raw HTML/CSS/DOM/Web APIs (popovers, anchor positioning, container queries, view transitions, forms, CWV, passkeys, WebAssembly). Skip backend, infra, tooling, and routine framework components. |
+| `motion-design` | Apply UI motion design principles (timing, easing, choreography) for animations, transitions, micro-interactions, loading states, and scroll effects across CSS, Framer Motion, GSAP, or Lottie. |
+| `snapping-ui-to-grid` | Build or polish page-level UI layouts (lists, forms, dashboards, drawers, modals): align edges, toolbar control heights, number columns, primary buttons, and spacing tokens. |
 | `ui-ux-pro-max` | 覆盖多风格多栈的 UI/UX 设计智能库 |
 
 ### 📋 workflow
