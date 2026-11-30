@@ -52,8 +52,13 @@ missing fields (falls back to session `default` + process cwd):
 
 ```bash
 mkdir -p ~/.claude/scripts
-cp scripts/entry-gate-check.py ~/.claude/scripts/
+ln -sfh "$PWD/scripts/entry-gate-check.py" ~/.claude/scripts/entry-gate-check.py
 ```
+
+`sync.sh` uses the same symlink deployment, so the canonical copy follows the
+repository working tree in real time — after a `git pull` there is no need to
+re-copy anything. The `ln -sfh` above is only for a manual first install
+without sync; re-running it is safe and re-points an existing deployment.
 
 All snippets below reference that canonical copy (cross-tool `~/.claude`
 paths are already the norm on a shared machine — e.g. Trae hooks calling
@@ -392,7 +397,7 @@ adapter (it also maps `workspacePaths[0]` → project dir and
 `session_id`):
 
 ```bash
-cp scripts/entry-gate-antigravity.py ~/.claude/scripts/
+ln -sfh "$PWD/scripts/entry-gate-antigravity.py" ~/.claude/scripts/entry-gate-antigravity.py
 ```
 
 `~/.gemini/config/hooks.json` (new file):
@@ -605,12 +610,28 @@ block. This structure checks completeness, not the truth of semantic judgments.
 An independent reviewer must assess applicability, evidence and conclusions.
 
 For each independent review, `attestations[skill]` contains `transcript_path`,
-`event_id`, and `reviewer`. The initial adapter supports Codex native
-`~/.codex/sessions` JSONL (home resolved via OS account, never caller `HOME`): a registered collaboration subagent's plaintext
-`agent_message` with native collaboration provenance. User messages, command
-strings containing skill names, arbitrary transcript files, missing transcripts,
-and encrypted-only output are not accepted. Other runtimes fail closed until a
-native adapter exists; do not manufacture a Codex transcript for them.
+`event_id`, and `reviewer`. Native session roots are always resolved via the OS
+account home (`pwd.getpwuid`), never caller `HOME`. Supported native adapters:
+
+- **Codex** (`~/.codex/sessions` JSONL): a registered collaboration subagent's
+  plaintext `agent_message` with native `collaboration` provenance (`reviewer`
+  in `/root/<task_name>` form, `event_id` matching `payload.id`).
+- **Antigravity** (three brain roots: `~/.gemini/antigravity/brain`,
+  `~/.gemini/antigravity-cli/brain`, and
+  `~/Library/Application Support/Antigravity CLI Isolated/home/.gemini/antigravity-cli/brain`):
+  - `reviewer`: `subagent:<conversationId>` (the subagent's own
+    `<brain_root>/<conversationId>/.system_generated/logs/transcript.jsonl` must exist).
+  - `transcript_path`: the **parent (main) session's** `transcript.jsonl` that
+    invoked `invoke_subagent` and received that `conversationId` — never the
+    subagent's own `transcript.jsonl`.
+  - `event_id`: the integer `step_index` of the parent session's `SYSTEM_MESSAGE`
+    (`source: "SYSTEM"`, `type: "SYSTEM_MESSAGE"`, containing
+    `sender=<conversationId>` and the exact `REVIEW_RECEIPT` line).
+
+User messages, command strings containing skill names, arbitrary transcript
+files, missing transcripts, and encrypted-only output are not accepted. Other
+runtimes fail closed until a native adapter exists; do not manufacture a Codex
+or Antigravity transcript for them.
 
 The independent reviewer emits exactly one line in its result:
 

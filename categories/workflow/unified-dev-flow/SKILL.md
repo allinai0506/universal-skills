@@ -1,7 +1,7 @@
 ---
 name: unified-dev-flow
-version: "2026.11.07-1"
-synced-at: "2026-11-07T09:29:19"
+version: "2026.11.30-1"
+synced-at: "2026-11-30T08:41:13"
 description: 当开始非简单的功能开发、修 bug、重构或迁移，需要决定走哪些阶段、调用哪些技能、走多深时使用。当用户问该用什么流程或技能时使用。触发词：统一流程 / 标准流程 / 开发流程 / 完整流程 / 走流程 / 端到端开发 / 该用什么技能 / 帮我选流程 / 怎么推进这个需求 / 规范流程。Use when deciding which dev workflow/skills to use for a non-trivial coding task.
 ---
 
@@ -82,7 +82,7 @@ existing gate with current evidence before further edits.
    located through R0 evidence; prefix new files `NEW:`. No implementation yet.
 3. **范围纪律** → S6: map files to requested behavior, root-cause dependencies,
    required tests, or migration/build artifacts; record unrelated findings and
-   any measurement exemptions (e.g. no-baseline `health` waiver) so waivers stay auditable.
+   any measurement exemptions so waivers stay auditable.
 4. **验证计划** → S5: name the `proof_mode`, its baseline/reproduction or unmet
    acceptance evidence, and the exact commands that will prove the change.
 
@@ -126,7 +126,7 @@ It stops with verified, reviewed code and local planning/checkpoint artifacts.
 At most one Controller owns the execution loop, retries, pause, and termination;
 controller-free routes are allowed. Controllers include `speckit-chain`, an
 OpenSpec change flow, `executing-plans`, `subagent-driven-development` (full
-SDD execution), `autopilot`, `ralph`, `team`, and `figure-it-out`. Never nest
+SDD execution), `autopilot`, `ralph`, and `team`. Never nest
 their main loops. A change of owner requires an
 explicit persisted handoff in existing controller-native records before the
 next owner starts. Full SDD execution must be selected as the controller or
@@ -156,9 +156,9 @@ must never maintain the same request concurrently. External `speckit-*`
 commands require initialized Spec Kit; use only adapters/controllers available
 in the target environment. Adapter selection does not authorize nested loops.
 Apply the policy's artifact contract: Unified uses a named local path;
-`to-spec` requires authorized/configured issue publication. Spec Kit uses the
-trimmable sequence with constitution read-only by default; OpenSpec resolves
-the installed profile. Detailed procedures live only in the policy model.
+issue publication requires authorized/configured issue publication.
+Spec Kit uses the trimmable sequence with constitution read-only by default;
+OpenSpec resolves the installed profile. Detailed procedures live only in the policy model.
 
 ## Proof Before Change
 
@@ -179,15 +179,15 @@ procedures. Alternatives live in [alternatives.md](references/alternatives.md)
 
 | Stage | Delegate to | Exit when |
 |---|---|---|
-| S0 Prepare | Workspace isolation: `cow-sandbox` (preferred: zero-overhead APFS copy-on-write sandbox, avoiding meaningless git worktrees) or `using-git-worktrees` fallback; `health` baseline before S4 where a comparison baseline can exist (single-edit typo-class changes exempt with §3 waiver) | Workspace ready; resume resolved; applicable baseline captured |
-| S1 Intent | `brainstorming`; PRD: `parse-prd`; terms: `domain-modeling` | Scope confirmed; blocking assumptions resolved |
+| S0 Prepare | Workspace isolation: `cow-sandbox` (preferred: zero-overhead APFS copy-on-write sandbox) | Workspace ready; resume resolved; applicable baseline captured |
+| S1 Intent | `brainstorming`; PRD: `parse-prd` | Scope confirmed; blocking assumptions resolved |
 | S2 Spec | Selected Spec Adapter and its eligible local/publishing path | Spec and governing principles named; ambiguity resolved |
-| S3 Plan | `writing-plans`; architecture: `architect`; large: `plan-eng-review`; design: `prototype` | Plan at required depth with verification, rejected alternatives, and principles check |
+| S3 Plan | `writing-plans`; architecture: `architect` | Plan at required depth with verification, rejected alternatives, and principles check |
 | S4 Implement | Chosen controller and its delegated workers; bugs/features: `test-driven-development`; DB: `create-migration`; S4 Exit cleanup: `ai-slop-cleaner` (Mode B write mode: deletion-first slop cleanup) | Planned change implemented AND ai-slop-cleaner deletion-first cleanup completed |
 | S5 Verify | `verification-before-completion`, `principle-prove-it-works`; E2E: `e2e-testing`; cross-layer: `self-verifying-tests`; contract-bound change with approved acceptance criteria: `acceptance-evidence-gate` (mechanised receipt for the completion claim; use its `anchor` subcommand when the claim must survive an adversarial reader) | Fresh command evidence proves post-cleanup code satisfies all requirements |
-| S6 Review | `health` + `google-code-review`; spec-bearing: `code-review`; per policy Review Selection (no-baseline edits exempt from `health`, waiver in §3); every S6 declares via `.omc/review-<session>.md` | MERGE_READY or explicit waiver within authorization |
-| S7 Deliver | Project finish script when one exists (xiyu: `agent-finish-task.sh` six-step finish: 知识沉淀 → wiki checkpoint → merge confirmation → anchor sync → branch check → hygiene check); otherwise `six-step-finish` / `ship` within target; unattended: `ai-release-engineer`; deployment: `deployment-patterns`, `canary` | Fulfill delivery target |
-| S8 Capture | `knowledge-capture`; `show-me-your-work` where selected by policy Capture Selection | Findings and required decision trail filed |
+| S6 Review | `google-code-review`; spec-bearing: `code-review`; per policy Review Selection; every S6 declares via `.omc/review-<session>.md` | MERGE_READY or explicit waiver within authorization |
+| S7 Deliver | Project finish script when one exists (xiyu: `agent-finish-task.sh` six-step finish: 知识沉淀 → wiki checkpoint → merge confirmation → anchor sync → branch check → hygiene check); otherwise `six-step-finish` within target | Fulfill delivery target |
+| S8 Capture | `knowledge-capture`; decision trail where selected by policy Capture Selection | Findings and required decision trail filed |
 
 ## Evidence and Review Gates
 
@@ -205,15 +205,11 @@ procedures. Alternatives live in [alternatives.md](references/alternatives.md)
   Evidence must be declared in `.omc/verify-<session>.md` (including S4 cleanup
   and command exit codes).
 - **S6 Code Review Gate (google-code-review / xiyu-code-review)**: Every route reaching S6 requires
-  `health` and `google-code-review` (or project-specific `xiyu-code-review`, in read-only reviewer posture), except
-  no-baseline edits (single-edit typo-class changes with nothing structural to
-  compare) which require `google-code-review` with the `health` waiver recorded
-  in Entry Gate §3.
+  `google-code-review` (or project-specific `xiyu-code-review`, in read-only reviewer posture).
   Spec-bearing routes add `code-review`. Select `interrogate` for adversarial
   assurance/risk or the independent-review fallback, never complexity alone.
   Select `ai-slop-cleaner --review` only for actual cleanup/slop/refactor evidence;
-  keep reviewer-only posture. Compare `health` with baseline;
-  regression blocks; unavailable → `codehealth-mcp` or explicit waiver.
+  keep reviewer-only posture. Use `codehealth-mcp` or explicit waiver when structural measurement is needed.
 - **S6 是 S7 Deliver（提 PR / Push / 收尾）的绝对物理硬前置**：
   任何任务分支在进入 S7（包括执行 `git push`、通过脚本创建 PR、或调用收尾脚本）之前，
   **必须存在**合格的 `.omc/review-<session>.md` 且其 `verdict` 必须为 **`MERGE_READY`**。
@@ -238,7 +234,6 @@ procedures. Alternatives live in [alternatives.md](references/alternatives.md)
 - NEEDS_FIXES follows **S6 → S4 → S5 → S6**. After three NEEDS_FIXES review
   rounds, escalate to a human; do not bypass escalation by changing agents.
 - Live/production changes require `production-risk-review` before S7.
-  Unattended `autopilot`/`ralph` delivery also requires `ai-release-engineer`.
 
 ### Mandatory delivery evidence
 
@@ -249,9 +244,11 @@ Markdown declarations and a free `--risk-verdict PASS` do not prove execution.
 commit, hashed stage reports/logs, and native independent-review result events
 before producing an artifact. Missing fingerprints, evidence or runtime adapters
 block delivery; do not use skip environment variables or fabricate a transcript.
-The initial native-result adapter supports Codex; unsupported runtimes require
-an adapter rather than a silent fallback. The gate checks evidence completeness
-and provenance, while independent reviewers judge substantive sufficiency.
+The native-result adapters currently support Codex and Antigravity (IDE, CLI, and
+CLI Isolated brain roots; see [enforcement.md](references/enforcement.md#delivery-evidence-v1-2026-11-07-hardening));
+other unsupported runtimes require an adapter rather than a silent fallback. The
+gate checks evidence completeness and provenance, while independent reviewers judge
+substantive sufficiency.
 
 ## Delivery Limits
 
@@ -263,14 +260,13 @@ response without artifacts.
 
 ## Cross-cutting and Bypass
 
-- Domain overlays: UI → `frontend-design` / `ui-ux-pro-max`; API → `api-design`;
-  database → `access-pattern-driven-data-modeling` / `database-migrations`;
-  performance → `performance-tuning`; docs → `technical-writing` /
-  `html-first-workflow`; infrastructure → `deployment-patterns`.
-- Debug: `systematic-debugging` → `root-cause-hunter` → `root-cause-debugging` → `paranoid-debugging`;
+- Domain overlays: UI → `ui-ux-pro-max` / `snapping-ui-to-grid` / `modern-web-guidance`;
+  database → `create-migration`;
+  performance → `performance-tuning`; docs → `html-first-workflow`.
+- Debug: `systematic-debugging` → `root-cause-hunter` → `root-cause-debugging`;
   refactor:
   `clean-code-behavior-preserving-refactoring` / `entropy-reduction`.
-- Context/principles: `context-save` / `context-restore`, `strategic-compact`,
+- Context/principles: `context-save` / `context-restore`,
   `principle-fix-root-causes`, `principle-sequence-verifiable-units`, and
   `principle-guard-the-context-window`; load other principles on demand.
 - Pure non-code domain actions go directly to their specialist. Honor an

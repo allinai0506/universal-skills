@@ -1,14 +1,8 @@
 ---
 name: html-first-workflow
-description: >-
-  Use when user requests a deliverable document that will be reviewed, shared,
-  or archived — specs, PRDs, architecture designs, code review reports,
-  weekly/monthly/quarterly reports, competitive analysis, technical option
-  comparisons, SOPs, meeting notes, or interactive prototypes. Symptoms: user
-  says "出一份方案/文档", "正式一点", "给老板看", "存档", "对比方案",
-  "周报/月报", or asks for diagrams + structured analysis together. NOT for:
-  chat replies, code comments, simple API notes, throwaway scratch work,
-  single-paragraph answers.
+version: "2026.11.30-1"
+synced-at: "2026-11-30T07:56:47"
+description: "Produce shareable/archivable deliverable HTML documents (specs, PRDs, architecture designs, reports, SOPs, comparisons; 出一份方案/文档/正式一点/给老板看/周报月报). Not for chat replies or scratch notes."
 ---
 
 # HTML-First Workflow

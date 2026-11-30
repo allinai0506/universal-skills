@@ -1,8 +1,8 @@
 ---
 name: enterprise-ontology-as-code
-version: "2026.10.02-1"
-synced-at: "2026-10-02T08:28:36"
-description: Build and continuously evolve a versioned, validated, executable ontology/ asset layer for enterprise software. Use for greenfield bootstrap on new repos, READ_ONLY brownfield discovery on existing repos, cross-system capabilities needing objects/relations/states/actions/policies contracts, fixing semantic drift across frontend/backend/database, establishing a shared semantic layer for multi-agent systems with context projections, or proposing evidence-based ontology evolution (OEP) with diff, golden tests and human review.
+version: "2026.11.30-1"
+synced-at: "2026-11-30T07:56:46"
+description: "Build and evolve a versioned, executable ontology/ asset layer (objects, relations, states, actions, policies, projections, OEP). Skip when the repo ontology is explicitly frozen/archived."
 ---
 
 # Enterprise Ontology-as-Code & Continuous Evolution

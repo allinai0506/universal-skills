@@ -49,7 +49,7 @@ TABLES = {
         "research": ("select s8", "stop without delivery"),
         "intractable": ("select s8", "audit trail", "decision capture"),
         "large": ("full spec", "plan review", "slices", "checkpoints", "no automatic s8"),
-        "unattended": ("may select s8", "show-me-your-work", "applicable"),
+        "unattended": ("may select s8", "applicable"),
     },
     "Delivery Targets": {
         "patch": ("proposed patch only", "do not write the worktree"),
@@ -64,7 +64,7 @@ TABLES = {
         "spec_backend": ("selected adapter", "constitution restrictions", "slices", "convergence"),
     },
     "Review Selection": {
-        "ordinary": ("health", "s4 baseline", "google-code-review"),
+        "ordinary": ("google-code-review",),
         "spec-bearing": ("code-review", "spec consistency"),
         "adversarial assurance/risk": ("interrogate", "risk specialists"),
         "independent reviewer unavailable": ("different-model/lab", "require interrogate", "fallback"),
@@ -106,7 +106,7 @@ SECTIONS = {
     "Unified Light Adapter": (
         "local specification artifact compatible with working_tree", "docs/specs/<task>.md", "name the path in the route",
         "medium requires spec/plan/tasks", "without writing it",
-        "eligible only when issue-tracker publication is explicitly authorized",
+        "issue-tracker publication is eligible only when explicitly authorized",
         "tracker access plus triage labels are configured", "otherwise use the local artifact path"),
     "Spec Kit Adapter": (
         "initialized .specify/", "trimmable sequence",
@@ -118,7 +118,7 @@ SECTIONS = {
                          "do not hard-code command counts", "unknown or unavailable profile is a blocker"),
     "Proof Before Change": ("tdd remains the default implementation method for bugs and features",),
     "Review Selection": ("complexity alone never selects interrogate", "without editing reviewed source",
-                         "health regression blocks", "codehealth-mcp", "explicit waiver"),
+                         "codehealth-mcp", "explicit waiver"),
     "Capture Selection": ("patch keeps findings and the decision trail in the response",),
     "Scope Mapping": ("requested behavior", "root-cause dependency", "required test", "migration/build artifact",
                       "amend the entry gate before editing"),
@@ -194,7 +194,7 @@ def validate(docs: dict[str, str]) -> list[str]:
         "Controller Ownership Invariant": ("at most one controller", "never nest", "explicit persisted handoff",
                                            "controller eligibility", "three-round escalation", "evidence invalidation", "selected adapter"),
         "Spec Adapter Resolution": ("request ownership", "named local path", "authorized/configured issue publication", "installed profile"),
-        "Evidence and Review Gates": ("health and google-code-review", "spec-bearing", "interrogate", "never complexity alone",
+        "Evidence and Review Gates": ("google-code-review", "spec-bearing", "interrogate", "never complexity alone",
                                       "ai-slop-cleaner --review", "only for actual cleanup/slop/refactor evidence", "reviewer-only",
                                       "s6 → s4 → s5 → s6", "three needs_fixes", "invalidates intersecting"),
         "Delivery Limits": ("default implementation requests to working_tree", "higher targets require explicit authorization", "without artifacts"),
@@ -204,7 +204,7 @@ def validate(docs: dict[str, str]) -> list[str]:
         failures.append("skill: one Controller Ownership Invariant")
     stages = rows(skill.get("Selected Stage Skills", ""))
     require("skill/S6", stages.get("s6 review", ""),
-            ("health + google-code-review", "spec-bearing: code-review", "policy review selection"))
+            ("google-code-review", "spec-bearing: code-review", "policy review selection"))
     require("skill/S8", stages.get("s8 capture", ""), ("policy capture selection",))
     if re.search(r"medium|large|intractable", stages.get("s6 review", "")):
         failures.append("skill/S6: complexity must not select reviewers")

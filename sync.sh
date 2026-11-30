@@ -21,9 +21,26 @@ warn() { echo -e "${YELLOW}⚠${NC} $1"; }
 error() { echo -e "${RED}✗${NC} $1"; }
 info() { echo -e "${CYAN}→${NC} $1"; }
 
-# 已合并/别名技能：保留源码目录，但不同步为独立入口，避免工具侧重复触发。
+# 已合并/别名/收拢的子技能：保留源码目录，但不同步为独立顶层入口，避免工具侧重复触发或浪费上下文预算。
+# - google-style-code-review: 已合并到 google-code-review
+# - speckit-*: 已收拢到单入口路由技能 `speckit`（由 unified-dev-flow 或 `speckit` 按需读取原 SKILL.md）
 DUPLICATE_SKILL_NAMES=(
     "google-style-code-review"
+    "speckit-agent-context-update"
+    "speckit-analyze"
+    "speckit-checklist"
+    "speckit-clarify"
+    "speckit-constitution"
+    "speckit-converge"
+    "speckit-git-commit"
+    "speckit-git-feature"
+    "speckit-git-initialize"
+    "speckit-git-remote"
+    "speckit-git-validate"
+    "speckit-implement"
+    "speckit-plan"
+    "speckit-specify"
+    "speckit-tasks"
 )
 
 # 已删除的过期技能：即使项目/工具副本里还有残留，也绝不重新 import。
@@ -36,6 +53,40 @@ STALE_ORPHAN_DENYLIST=(
     "gstack-gstack-upgrade"
     "connect-chrome"
     "using-superpowers"
+    # 2026-11-30: 移除未使用的 gstack 技能包（防止 --discover 从旧项目副本重新 import）
+    "browse"
+    "canary"
+    "context-restore"
+    "context-save"
+    "cso"
+    "health"
+    "investigate"
+    "plan-eng-review"
+    "ship"
+    "spec"
+    # 2026-11-30: 移除已过时/失效技能
+    "paranoid-debugging"
+    "speckit-taskstoissues"
+    "strategic-compact"
+    "ultrawork"
+    # 2026-11-30: 移除不常用/低频/教科书型技能
+    "access-pattern-driven-data-modeling"
+    "ai-release-engineer"
+    "api-design"
+    "chrome-extensions"
+    "cog-4d-audit"
+    "database-migrations"
+    "deployment-patterns"
+    "domain-modeling"
+    "figure-it-out"
+    "frontend-design"
+    "prototype"
+    "pseo"
+    "show-me-your-work"
+    "technical-writing"
+    "to-spec"
+    "typesafe-ai"
+    "using-git-worktrees"
 )
 
 is_stale_orphan() {
@@ -53,7 +104,15 @@ is_stale_orphan() {
 
 # 项目专用技能：格式为 "技能名:项目名匹配模式"，匹配模式支持 bash 通配符
 # 这些技能不会同步到全局目录，只会同步到项目名匹配的项目级 skills 目录
-PROJECT_ONLY_SKILLS=()
+PROJECT_ONLY_SKILLS=(
+    "xiyu-server-deploy:xiyu*"
+    "xiyu-code-review:xiyu*"
+    "xiyu-mode:xiyu*"
+    "github-sync:xiyu*"
+    "blueprint-driven-development:xiyu*"
+    "blueprint-e2e:xiyu*"
+    "create-migration:xiyu*"
+)
 
 is_duplicate_skill_name() {
     local skill_name="$1"
@@ -758,7 +817,11 @@ discover_projects() {
     for base_dir in "$HOME/code" "$HOME/projects" "$HOME/work" "$HOME/Documents" "$HOME/xiyu/worktrees"; do
         if [ -d "$base_dir" ]; then
             while IFS= read -r -d '' project_dir; do
+                [ "$project_dir" = "$base_dir" ] && continue
                 if [ -d "$project_dir/.claude" ]; then
+                    found_projects+=("$project_dir")
+                elif [ "$base_dir" = "$HOME/xiyu/worktrees" ] && [ -e "$project_dir/.git" ]; then
+                    # xiyu worktrees 新建时不含被 .gitignore 的 .claude/.trae 目录，按 .git 自动发现
                     found_projects+=("$project_dir")
                 fi
             done < <(find "$base_dir" -maxdepth 1 -type d -print0 2>/dev/null)
@@ -871,8 +934,8 @@ sync_claude_projects() {
                         fi
                     fi
                     # 项目级 .agents 去重：用户级已有则跳过（防 Codex USER+REPO 双条目）；
-                    # 用户级缺失时仍拷贝兜底。第1步已清掉旧副本，不会残留。
-                    if [ "$dir_name" = ".agents" ] && is_user_level_agent_skill "$skill_name"; then
+                    # project-only 技能不在用户级保留，直接拷贝到匹配项目（不依赖 sync_zcode 执行顺序）。
+                    if [ "$dir_name" = ".agents" ] && ! is_project_only_skill "$skill_name" && is_user_level_agent_skill "$skill_name"; then
                         shared_skipped=$((shared_skipped + 1))
                         continue
                     fi
@@ -1761,153 +1824,291 @@ sync_workflow_hooks() {
     log "同步统一开发流程 (unified-dev-flow) 门禁钩子..."
 
     local scripts_src="$UNIVERSAL_SKILLS/categories/workflow/unified-dev-flow/scripts"
-    local claude_scripts="$HOME/.claude/scripts"
+    local claude_scripts="${UNIFIED_GATE_DIR:-$HOME/.claude/scripts}"
 
     mkdir -p "$claude_scripts"
+    # 绝对化（CDPATH= 防 cd 走查找路径产生双重输出；哨兵 X 防 $() 剥掉目录名自身的尾随换行）：
+    # 先剥哨兵 X，再剥 pwd 自身的恰好一个换行；目录名若以换行结尾则不受影响
+    if ! claude_scripts="$(CDPATH= cd -- "$claude_scripts" 2>/dev/null && pwd -P && printf X)"; then
+        warn "无法解析门禁部署目录: ${UNIFIED_GATE_DIR:-\$HOME/.claude/scripts}"
+        return 1
+    fi
+    claude_scripts="${claude_scripts%X}"
+    claude_scripts="${claude_scripts%$'\n'}"
 
-    # 1. 拷贝最新门禁脚本并赋权
-    cp -f "$scripts_src/entry-gate-check.py" "$claude_scripts/entry-gate-check.py"
-    cp -f "$scripts_src/entry-gate-antigravity.py" "$claude_scripts/entry-gate-antigravity.py"
-    cp -f "$scripts_src/git-pre-push-guard.sh" "$claude_scripts/git-pre-push-guard.sh"
-    chmod +x "$claude_scripts/entry-gate-check.py" "$claude_scripts/entry-gate-antigravity.py" "$claude_scripts/git-pre-push-guard.sh"
-    success "已同步最新门禁脚本到 $claude_scripts"
+    # 0. 部署前状态审计（全量扫描、不早退，按文件决策，最坏结果一次裁定）：
+    #    目标路径是真实目录 → 不兼容目的地，禁止在其内嵌套链接；
+    #    源缺失+部署不可用（悬空/非普通文件/从未安装）→ 钩子将指向不存在或损坏的检查器，累积全部后一次性中止；
+    #    源缺失+已部署完好（解析到普通文件）→ 保留已部署门禁，跳过该项；
+    #    源齐全 → 进入部署清单（重链同时自愈其可能存在的悬空链接）
+    local f
+    local deploy_list=() fatal_list=()
+    for f in entry-gate-check.py entry-gate-antigravity.py git-pre-push-guard.sh; do
+        if [[ -d "$claude_scripts/$f" && ! -L "$claude_scripts/$f" ]]; then
+            fatal_list+=("$f:目标路径是目录")
+        elif [[ -f "$scripts_src/$f" ]]; then
+            deploy_list+=("$f")
+        elif [[ -f "$claude_scripts/$f" ]]; then
+            : # 源缺失但已部署目标解析到普通文件：保留并跳过
+        else
+            fatal_list+=("$f:源缺失且已部署不可用(悬空/非普通文件/从未安装)")
+        fi
+    done
+    if (( ${#fatal_list[@]} )); then
+        warn "门禁无法交付，禁止继续配置钩子: ${fatal_list[*]}"
+        warn "中止同步：请修复 universal-skills checkout（或补齐部署目录）后重试: $scripts_src"
+        return 1
+    fi
 
-    # 2. 配置 Claude Code (~/.claude/settings.json)
-    python3 - <<'EOF'
-import json, os
+    # 1. 软链接门禁脚本到仓库源文件（源文件一更新即实时生效，避免 git pull 后副本停留旧版）
+    local src
+    for f in "${deploy_list[@]}"; do
+        src="$scripts_src/$f"
+        ln -sfh "$src" "$claude_scripts/$f"
+        chmod +x "$src"
+    done
+    if (( ${#deploy_list[@]} < 3 )); then
+        warn "部分门禁源文件缺失，仅重链源齐全项，保留其余已部署门禁: $scripts_src"
+    fi
+    if (( ${#deploy_list[@]} )); then
+        success "已软链接门禁脚本到 ${claude_scripts}（实时跟随仓库源文件）"
+    else
+        warn "所有门禁源文件缺失，保留已部署门禁并跳过本轮部署"
+    fi
+    # 测试/临时目录隔离守卫：仅覆盖 UNIFIED_GATE_DIR 而未隔离 HOME 时，禁止改写真实宿主配置、
+    # 部署位登记簿和仓库 pre-push 钩子，避免把临时路径注入生产 Agent hooks。
+    if [[ -n "${UNIFIED_GATE_DIR:-}" && "${UNIFIED_GATE_ALLOW_REAL_HOME:-0}" != "1" ]]; then
+        local is_real_home
+        is_real_home="$(python3 -c 'import os, pwd; print("1" if os.path.realpath(os.environ.get("HOME", "")) == os.path.realpath(pwd.getpwuid(os.getuid()).pw_dir) else "0")')"
+        if [[ "$is_real_home" == "1" ]]; then
+            warn "UNIFIED_GATE_DIR 覆盖生效且 HOME 指向真实用户目录，跳过真实宿主配置、登记簿与仓库 pre-push 门禁修改（如需测试宿主配置请同时隔离 HOME）: $claude_scripts"
+            return 0
+        fi
+    fi
+    # 部署位登记簿：记录所有曾被本工具部署过的目录（存于稳定的默认目录，
+    # 历史覆盖目录被删除后仍可识别迁移）；第三方目录不在簿，不会被冒认。
+    # NUL 分隔：NUL 是 POSIX 路径唯一不可能出现的字节，任意目录名（含换行/空格/\r）都能精确保存
+    UNIFIED_GATE_DIR="$claude_scripts" python3 - <<'PYREG'
+import os
+reg = os.path.expanduser("~/.claude/scripts/.unified-gate-deploy-dirs")
+cur = os.environ["UNIFIED_GATE_DIR"]
+os.makedirs(os.path.dirname(reg), exist_ok=True)
+try:
+    with open(reg, "rb") as f:
+        entries = [e for e in f.read().split(b"\x00") if e]
+except OSError:
+    entries = []
+curb = os.fsencode(cur)
+if curb not in entries:
+    entries.append(curb)
+with open(reg, "wb") as f:
+    f.write(b"".join(e + b"\x00" for e in entries))
+PYREG
 
+    # 2-4. 一次性配置三个宿主的钩子（单一进程共享所有权判定/迁移原语，宿主只保留 schema 差异）
+    UNIFIED_GATE_DIR="$claude_scripts" python3 - <<'EOF'
+import json, os, shlex
+
+gate_dir = os.environ.get("UNIFIED_GATE_DIR") or os.path.expanduser("~/.claude/scripts")
+default_dir = os.path.expanduser("~/.claude/scripts")
+entry_cmd = f"python3 {shlex.quote(os.path.join(gate_dir, 'entry-gate-check.py'))}"
+review_cmd = entry_cmd + " --check-review"
+agy_cmd = f"python3 {shlex.quote(os.path.join(gate_dir, 'entry-gate-antigravity.py'))}"
+agy_stop_cmd = agy_cmd + " --stop"
+
+def _load_json(path):
+    try:
+        if os.path.isfile(path):
+            with open(path, encoding="utf-8") as f:
+                return json.load(f)
+    except Exception:
+        pass
+    return {}
+
+def _write_json(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+
+# 部署位登记簿读取（NUL 分隔，字节级路径身份）+ 默认/当前目录恒在册
+def _deploy_dirs():
+    reg = os.path.expanduser("~/.claude/scripts/.unified-gate-deploy-dirs")
+    try:
+        with open(reg, "rb") as f:
+            dirs = {os.fsdecode(e) for e in f.read().split(b"\x00") if e}
+    except OSError:
+        dirs = set()
+    dirs.update({default_dir, os.path.normpath(gate_dir)})
+    return dirs
+
+DEPLOY_DIRS = _deploy_dirs()
+
+def _has_unquoted_sep(raw):
+    """引号感知扫描（' 与 " 双引态 + 反斜杠转义）：存在未引号 LF/CR/分节符即视为 shell 复合回调。
+    shlex.split 会把未引号 LF 当空白吞掉，必须在原始串上判别。"""
+    q = None
+    i = 0
+    n = len(raw)
+    while i < n:
+        ch = raw[i]
+        if q is not None:
+            if ch == q:
+                q = None
+            i += 1
+        elif ch == "\\" and i + 1 < n:
+            i += 2
+        elif ch in ("'", '"'):
+            q = ch
+            i += 1
+        elif ch in ("\n", "\r", ";", "|", "&"):
+            return True
+        else:
+            i += 1
+    return False
+
+def _split_words(raw):
+    """shell 词切分，返回 (词, 是否含引号)。带引号的 ~ 为字面路径；无引号的 ~ 由 shell 展开为 HOME。"""
+    words = []
+    q = None
+    buf = ""
+    quoted = False
+    i = 0
+    n = len(raw)
+    while i < n:
+        ch = raw[i]
+        if q == "'":
+            if ch == "'":
+                q = None
+            else:
+                buf += ch
+            quoted = True
+            i += 1
+        elif q == '"':
+            if ch == '"':
+                q = None
+            elif ch == "\\" and i + 1 < n and raw[i + 1] in ('"', "\\", "$", "`"):
+                buf += raw[i + 1]
+                i += 1
+            else:
+                buf += ch
+            quoted = True
+            i += 1
+        elif ch == "\\" and i + 1 < n:
+            buf += raw[i + 1]
+            quoted = True
+            i += 2
+        elif ch in ("'", '"'):
+            q = ch
+            quoted = True
+            i += 1
+        elif ch in (" ", "\t", "\n", "\r"):
+            if buf or quoted:
+                words.append((buf, quoted))
+            buf = ""
+            quoted = False
+            i += 1
+        else:
+            buf += ch
+            i += 1
+    if buf or quoted:
+        words.append((buf, quoted))
+    return words
+
+def _is_gate_deploy_dir(parent):
+    return parent in DEPLOY_DIRS
+
+def _owned(raw, words, script_name, want):
+    """受管判定从严：原始串无未引号分隔符（引号感知扫描），单命令形态（shlex 解码，
+    保留引号语义：带引号 ~ 字面不展开、无引号 ~ 旧版 HOME 形态展开），脚本路径位于部署位，参数形态精确。
+    复合回调、无标记目录下的自定义同名脚本、错误旗标一律不算，避免剥掉用户回调或冒认第三方脚本。"""
+    if _has_unquoted_sep(raw):
+        return False
+    if len(words) != 2 + len(want) or words[0][0] != "python3":
+        return False
+    tok, quoted = words[1]
+    script = os.path.normpath(tok if quoted else os.path.expanduser(tok))
+    if os.path.basename(script) != script_name or not _is_gate_deploy_dir(os.path.dirname(script)):
+        return False
+    return [w for w, _ in words[2:]] == want
+
+def migrate(hook_list, script_name, command, want):
+    """按 matcher 作用域迁移/去重受管钩子；无关记录原样保留。返回是否已存在受管项。"""
+    seen = {}
+    out = []
+    for item in hook_list:
+        key = item.get("matcher") if isinstance(item.get("matcher"), str) else None
+        hs = item.get("hooks")
+        if isinstance(hs, list):
+            kept = []
+            for h in hs:
+                if _owned(str(h.get("command", "")), _split_words(str(h.get("command", ""))), script_name, want):
+                    if seen.get(key):
+                        continue
+                    h["command"] = command
+                    seen[key] = True
+                kept.append(h)
+            if kept:
+                item["hooks"] = kept
+                out.append(item)
+        else:
+            if _owned(str(item.get("command", "")), _split_words(str(item.get("command", ""))), script_name, want):
+                if seen.get(key):
+                    continue
+                item["command"] = command
+                seen[key] = True
+                out.append(item)
+            else:
+                out.append(item)
+    hook_list[:] = out
+    return any(seen.values())
+
+# --- Claude Code (~/.claude/settings.json) ---
 settings_path = os.path.expanduser("~/.claude/settings.json")
-try:
-    if os.path.isfile(settings_path):
-        with open(settings_path, "r", encoding="utf-8") as f:
-            data = json.load(f)
-    else:
-        data = {}
-except Exception:
-    data = {}
-
+data = _load_json(settings_path)
 hooks = data.setdefault("hooks", {})
-
-# PreToolUse
 pre = hooks.setdefault("PreToolUse", [])
-has_entry = any("entry-gate-check.py" in str(h) for h in pre)
-if not has_entry:
-    pre.append({
-        "matcher": "Edit|Write",
-        "hooks": [{
-            "command": "python3 ~/.claude/scripts/entry-gate-check.py",
-            "timeout": 10000,
-            "type": "command"
-        }]
-    })
-
-# Stop (enforce review check)
+if not migrate(pre, "entry-gate-check.py", entry_cmd, []):
+    pre.append({"matcher": "Edit|Write", "hooks": [{"command": entry_cmd, "timeout": 10000, "type": "command"}]})
 stop = hooks.setdefault("Stop", [])
-has_stop_review = any("check-review" in str(h) for h in stop)
-if not has_stop_review:
-    stop.append({
-        "hooks": [{
-            "command": "python3 ~/.claude/scripts/entry-gate-check.py --check-review",
-            "timeout": 15000,
-            "type": "command"
-        }]
-    })
+if not migrate(stop, "entry-gate-check.py", review_cmd, ["--check-review"]):
+    stop.append({"hooks": [{"command": review_cmd, "timeout": 15000, "type": "command"}]})
+_write_json(settings_path, data)
 
-os.makedirs(os.path.dirname(settings_path), exist_ok=True)
-with open(settings_path, "w", encoding="utf-8") as f:
-    json.dump(data, f, indent=2, ensure_ascii=False)
-EOF
-    success "已配置 Claude Code 门禁 (~/.claude/settings.json: PreToolUse + Stop check-review)"
-
-    # 3. 配置 Codex CLI (~/.codex/hooks.json)
-    python3 - <<'EOF'
-import json, os
-
+# --- Codex CLI (~/.codex/hooks.json) ---
 hooks_path = os.path.expanduser("~/.codex/hooks.json")
-try:
-    if os.path.isfile(hooks_path):
-        with open(hooks_path, "r", encoding="utf-8") as f:
-            data = json.load(f)
-    else:
-        data = {}
-except Exception:
-    data = {}
-
+data = _load_json(hooks_path)
 hooks = data.setdefault("hooks", {})
-
-# PreToolUse
 pre = hooks.setdefault("PreToolUse", [])
-has_entry = any("entry-gate-check.py" in str(h) for h in pre)
-if not has_entry:
-    pre.append({
-        "matcher": "Edit|Write|apply_patch",
-        "hooks": [{
-            "command": "python3 ~/.claude/scripts/entry-gate-check.py",
-            "timeout": 10,
-            "type": "command"
-        }]
-    })
-
-# Stop
+if not migrate(pre, "entry-gate-check.py", entry_cmd, []):
+    pre.append({"matcher": "Edit|Write|apply_patch", "hooks": [{"command": entry_cmd, "timeout": 10, "type": "command"}]})
 stop = hooks.setdefault("Stop", [])
-has_stop_review = any("check-review" in str(h) for h in stop)
-if not has_stop_review:
-    stop.append({
-        "hooks": [{
-            "command": "python3 ~/.claude/scripts/entry-gate-check.py --check-review",
-            "timeout": 15,
-            "type": "command"
-        }]
-    })
+if not migrate(stop, "entry-gate-check.py", review_cmd, ["--check-review"]):
+    stop.append({"hooks": [{"command": review_cmd, "timeout": 15, "type": "command"}]})
+_write_json(hooks_path, data)
 
-os.makedirs(os.path.dirname(hooks_path), exist_ok=True)
-with open(hooks_path, "w", encoding="utf-8") as f:
-    json.dump(data, f, indent=2, ensure_ascii=False)
-EOF
-    success "已配置 Codex CLI 门禁 (~/.codex/hooks.json: PreToolUse + Stop check-review)"
-
-    # 4. 配置 Antigravity / Gemini CLI (~/.gemini/config/hooks.json)
-    python3 - <<'EOF'
-import json, os
-
+# --- Antigravity / Gemini CLI (~/.gemini/config/hooks.json) ---
 hooks_path = os.path.expanduser("~/.gemini/config/hooks.json")
-try:
-    if os.path.isfile(hooks_path):
-        with open(hooks_path, "r", encoding="utf-8") as f:
-            data = json.load(f)
-    else:
-        data = {}
-except Exception:
-    data = {}
-
-# entry-gate PreToolUse
-data["entry-gate"] = {
-    "PreToolUse": [{
-        "matcher": "code_action|write_to_file|replace_file_content",
-        "hooks": [{
-            "command": "python3 ~/.claude/scripts/entry-gate-antigravity.py",
-            "timeout": 10,
-            "type": "command"
-        }]
-    }]
-}
-
-# entry-gate-stop Stop hook (Flat structure: Stop is a list of handler objects directly)
-data["entry-gate-stop"] = {
-    "Stop": [{
-        "command": "python3 ~/.claude/scripts/entry-gate-antigravity.py --stop",
-        "timeout": 30,
-        "type": "command"
-    }]
-}
-
-os.makedirs(os.path.dirname(hooks_path), exist_ok=True)
-with open(hooks_path, "w", encoding="utf-8") as f:
-    json.dump(data, f, indent=2, ensure_ascii=False)
+data = _load_json(hooks_path)
+section = data.setdefault("entry-gate", {})
+ptu = section.setdefault("PreToolUse", [])
+if not migrate(ptu, "entry-gate-antigravity.py", agy_cmd, []):
+    ptu.append({"matcher": "code_action|write_to_file|replace_file_content", "hooks": [{"command": agy_cmd, "timeout": 10, "type": "command"}]})
+stop_sec = data.setdefault("entry-gate-stop", {})
+stop_list = stop_sec.setdefault("Stop", [])
+if not migrate(stop_list, "entry-gate-antigravity.py", agy_stop_cmd, ["--stop"]):
+    stop_list.append({"command": agy_stop_cmd, "timeout": 30, "type": "command"})
+_write_json(hooks_path, data)
 EOF
-    success "已配置 Antigravity / Gemini CLI 门禁 (~/.gemini/config/hooks.json)"
+    success "已配置 Claude Code 门禁 ($claude_scripts → ~/.claude/settings.json: PreToolUse + Stop check-review)"
+    success "已配置 Codex CLI 门禁 ($claude_scripts → ~/.codex/hooks.json: PreToolUse + Stop check-review)"
+    success "已配置 Antigravity / Gemini CLI 门禁 ($claude_scripts → ~/.gemini/config/hooks.json)"
 
-    # 5. 为全量已知 Git 仓库及 worktree 安装 pre-push 物理门禁
+    # 5. 为全量已知 Git 仓库及 worktree 安装 pre-push 物理门禁（仅默认部署目录参与真实仓库安装；
+    #    UNIFIED_GATE_DIR 是测试/隔离覆盖，生成的 hook 会按 CANONICAL 默认路径找检查器，两者不可混用）
+    if [[ -n "${UNIFIED_GATE_DIR:-}" ]]; then
+        warn "UNIFIED_GATE_DIR 覆盖生效，跳过真实仓库 pre-push 门禁安装: $claude_scripts"
+        return 0
+    fi
     local target_repos=(
         "$HOME/clawd"
         "$HOME/clawd-work"

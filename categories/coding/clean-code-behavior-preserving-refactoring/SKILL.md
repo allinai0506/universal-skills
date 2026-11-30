@@ -1,6 +1,8 @@
 ---
 name: clean-code-behavior-preserving-refactoring
-description: Use when asked to refactor, clean up, simplify, extract, rename, reorganize, reduce duplication or nesting, delete over-engineered or dead code, or otherwise improve existing code without intentionally changing its externally observable behavior (重构, 清理代码, 精简, 优化结构). Do not use for feature development, intentional behavior changes, architectural/module-boundary redesign (use entropy-reduction), or rewrites without a separate specification.
+version: "2026.11.30-1"
+synced-at: "2026-11-30T07:56:46"
+description: "Behavior-preserving refactoring: simplify, extract, rename, reduce nesting/duplication, or remove dead code (重构/清理代码/精简/优化结构). Not for new features or architecture redesign (use entropy-reduction)."
 ---
 
 # Purpose

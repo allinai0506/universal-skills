@@ -1,6 +1,8 @@
 ---
 name: root-cause-hunter
-description: Debug complex bugs by tracing backwards through call chains to find "patient zero" - the first line that caused the problem. Use when normal debugging fails, bugs are hard to reproduce, or you need to prove why a bug MUST happen (not guessing). 根因分析, 零号病人定位, 状态回溯, 逆向追踪, 深度调试
+version: "2026.11.30-1"
+synced-at: "2026-11-30T07:56:46"
+description: "Trace complex bugs backwards through call chains to find patient zero (根因分析/零号病人/状态回溯/逆向追踪). Escalation path after systematic-debugging."
 ---
 
 # Root Cause Hunter（根因猎手）
@@ -108,41 +110,9 @@ description: Debug complex bugs by tracing backwards through call chains to find
 
 ## Phase 3：零号病人定位（Patient Zero）
 
-```markdown
-## 零号病人定位
+从必然性链往回定位**第一行错误**（零号病人），并绘制状态变迁图证明崩溃的必然性。
 
-### 第一行错误
-
-```file
-path/to/file.ts:42
-return result; // result 在这里是 undefined
-```
-
-### 必然性解释
-
-```
-1. A() 调用返回 null（因为数据库无匹配记录）
-2. B() 将 null 存入 cache
-3. C() 从 cache 读取 null
-4. D() 对 null 调用 .map() → TypeError
-
-必然崩溃：D 假设输入永远是数组，但 B 允许 null 进入 cache
-```
-
-### 状态变迁图
-
-```
-      DB Query
-         ↓
-    (no record)
-         ↓
-      A() → null
-         ↓
-    [cache写入 null]
-         ↓
-      D().map() ← 💥 崩溃
-```
-```
+输出三件套——第一行错误 / 必然性解释 / 状态变迁图——的完整示例与空白模板见 `references/template.md` §3。
 
 ---
 
@@ -219,33 +189,6 @@ return result; // result 在这里是 undefined
 
 ---
 
-## 审查结论模板
+## 结论输出
 
-```
-## Root Cause Hunt 结论
-
-### Bug 类型
-[type]
-
-### 零号病人
-[file:line]
-
-### 必然性链
-[因为 A→B→C，所以必然导致 D]
-
-### 证据摘要
-- 命令输出: [关键结果]
-- 变量值: [具体值]
-
-### 严重性
-[CRITICAL/MAJOR/MINOR]
-
-### 修复
-[diff]
-
-### 防复发
-[测试]
-
-### Verdict
-[PASS/FAIL]
-```
+结论按 `references/template.md` 的报告结构输出（Bug 类型 / 零号病人 / 必然性链 / 证据摘要 / 严重性 / 修复 / 防复发 / Verdict）；快速场景至少给出其 §3-§6 与 Verdict。

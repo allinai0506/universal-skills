@@ -50,20 +50,17 @@ python3 categories/.system/skill-creator/scripts/init_skill.py <skill-name>
 ```
 categories/
 ├── .system/              # Meta-tools (skill-creator)
-├── architecture/         # Architecture patterns (access-pattern-driven-data-modeling, cog-4d-audit)
-├── coding/              # Development patterns (TDD, API design, performance)
-├── debugging/           # Debugging methodologies (systematic, root-cause, paranoid)
-├── deployment/          # Deployment & migrations (database-migrations, xiyu-server-deploy)
-├── engineering/         # Engineering workflows (code-review, domain-modeling, prototype)
-├── gstack/              # gstack bundle (browse, health, plan-eng-review, ship, canary)
+├── coding/              # Development patterns (TDD, deep-module-design, performance)
+├── debugging/           # Debugging methodologies (systematic, root-cause)
+├── deployment/          # Deployment (xiyu-server-deploy)
+├── engineering/         # Engineering workflows (code-review, enterprise-ontology-as-code)
 ├── imported/            # Auto-discovered skills from projects (gitignored)
-├── misc/                # Misc (strategic-compact)
-├── pstack/              # pstack bundle (architect, interrogate, swarm, technical-writing)
+├── pstack/              # pstack bundle (architect, interrogate, swarm)
 ├── refactoring/         # Refactoring practices (entropy reduction, ai-slop-cleaner)
 ├── security/              # Security review checklist
 ├── spec-kit/            # Spec Kit commands (speckit-*)
-├── testing/             # Testing (e2e-testing)
-├── ui-ux/              # Frontend design (frontend-design, ui-ux-pro-max, motion-design)
+├── testing/             # Testing (e2e-testing, acceptance-evidence-gate)
+├── ui-ux/              # Frontend design (ui-ux-pro-max, motion-design, snapping-ui-to-grid)
 └── workflow/           # Development workflows (unified-dev-flow, brainstorming, writing-plans)
 
 local/                  # Local overrides (gitignored)
@@ -109,12 +106,11 @@ description: Use when [clear trigger conditions]. Describe what the skill does.
 
 | Category | Purpose | Examples |
 |----------|---------|----------|
-| `architecture/` | System design, constraints | access-pattern-driven-data-modeling |
 | `coding/` | Development patterns | test-driven-development, self-verifying-tests |
 | `debugging/` | Debugging methodologies | systematic-debugging, root-cause-hunter, root-cause-debugging |
-| `refactoring/` | Code cleanup | entropy-reduction |
-| `ui-ux/` | Frontend design | ui-ux-pro-max, frontend-design |
-| `workflow/` | Process management | brainstorming, writing-plans, skill-creator |
+| `refactoring/` | Code cleanup | entropy-reduction, ai-slop-cleaner |
+| `ui-ux/` | Frontend design | ui-ux-pro-max, motion-design, snapping-ui-to-grid |
+| `workflow/` | Process management | brainstorming, writing-plans, unified-dev-flow |
 
 ## Local Overrides
 
