@@ -1,7 +1,7 @@
 ---
 name: root-cause-debugging
-version: "2026.11.30-1"
-synced-at: "2026-11-30T07:56:46"
+version: "2026.11.30-2"
+synced-at: "2026-11-30T08:41:13"
 description: "Close bugs with causal proof, bounded prevention, and anti-regression gates for repeated regressions, shallow patches (治标不治本), or postmortems. Simple bugs use systematic-debugging; deep traces use root-cause-hunter."
 metadata:
   language: "zh-CN"

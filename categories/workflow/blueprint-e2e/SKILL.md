@@ -1,7 +1,7 @@
 ---
 name: blueprint-e2e
-version: "2026.09.17-1"
-synced-at: "2026-09-17T20:08:20"
+version: "2026.11.30-1"
+synced-at: "2026-11-30T08:41:13"
 description: "针对飞书产品蓝图小节（如 4.3.2）编写和执行 Playwright E2E 测试，验证实现与蓝图一致性。触发：E2E 测试蓝图书、做蓝图的 E2E、测试某小节、e2e 覆盖、blueprint E2E。"
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: speckit
-version: "2026.11.30-1"
-synced-at: "2026-11-30T07:56:46"
+version: "2026.11.30-2"
+synced-at: "2026-11-30T08:41:13"
 description: "Spec Kit workflow router (specify, clarify, plan, tasks, analyze, checklist, converge, implement, constitution, and git helpers). Use when unified-dev-flow routes to spec_backend=speckit or when running any speckit-* command."
 ---
 

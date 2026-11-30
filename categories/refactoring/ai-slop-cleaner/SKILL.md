@@ -1,5 +1,7 @@
 ---
 name: ai-slop-cleaner
+version: "2026.11.30-1"
+synced-at: "2026-11-30T08:41:13"
 description: Clean AI-generated code slop with a regression-safe, deletion-first workflow and optional reviewer-only mode
 metadata:
   level: 3

@@ -4,8 +4,8 @@ description: "Apply UI motion design principles (timing, easing, choreography) f
 license: MIT
 metadata:
   author: LottieFiles
-  version: "2026.11.30-1"
-  synced-at: "2026-11-30T07:56:46"
+  version: "2026.11.30-2"
+  synced-at: "2026-11-30T08:41:13"
 ---
 
 # Motion Design Skill

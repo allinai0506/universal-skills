@@ -1,5 +1,7 @@
 ---
 name: ui-ux-pro-max
+version: "2026.11.30-1"
+synced-at: "2026-11-30T08:41:13"
 description: "UI/UX design intelligence with 50+ styles, 97 palettes, 57 fonts, 99 UX guidelines, 25 charts across 9 stacks. Covers React, Next.js, Vue, Svelte, SwiftUI, React Native, Flutter, Tailwind, shadcn/ui."
 ---
 

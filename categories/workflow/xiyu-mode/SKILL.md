@@ -1,5 +1,7 @@
 ---
 name: xiyu-mode
+version: "2026.11.30-1"
+synced-at: "2026-11-30T08:41:14"
 description: 西域数智化投标管理平台专属工作模式。固化编码前置三问、日志与根因证据驱动、Spec Kit 流程门禁、FP-Java 架构约束、真实 API 零 Mock、多 Agent 隔离协作与自动化收尾纪律。在要求使用西域模式、/xiyu-mode 或按西域工程规范工作时调用。
 metadata:
   disable-model-invocation: true
