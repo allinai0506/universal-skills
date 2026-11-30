@@ -34,5 +34,3 @@ Do **not** invent steps from memory — read the exact sub-skill `SKILL.md` for 
 | `speckit-git-validate` | `~/universal-skills/categories/spec-kit/speckit-git-validate/SKILL.md` | Validate branch follows feature branch naming |
 | `speckit-git-remote` | `~/universal-skills/categories/spec-kit/speckit-git-remote/SKILL.md` | Detect Git remote URL for GitHub integration |
 | `speckit-git-commit` | `~/universal-skills/categories/spec-kit/speckit-git-commit/SKILL.md` | Auto-commit changes after a Spec Kit command completes |
-
-> Note: `speckit-taskstoissues` is deprecated and omitted from the active router.

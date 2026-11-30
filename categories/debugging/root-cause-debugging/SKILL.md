@@ -84,7 +84,7 @@ metadata:
 - 完整记录结构：[templates/evidence.json](templates/evidence.json)。
 - 人工交付模板：[templates/report.md](templates/report.md)，从同一证据记录提炼，不双写事实。
 - 可执行教学示例：[examples/atomic-archive/README.md](examples/atomic-archive/README.md)。
-- 安装/使用：[README.md](README.md)；资料依据：[references/sources.md](references/sources.md)。
+- 资料依据：[references/sources.md](references/sources.md)。
 不要默认读取全部附件。仅在任务触发对应分支时读取。
 
 ## 证据记录与机械校验

@@ -16,35 +16,22 @@ _元工具（创建 / 安装技能）_
 | --- | --- |
 | `skill-creator` | 创建或更新 AI 技能文件夹以扩展工具能力 |
 
-### 🏗️ architecture
-_架构模式_
-
-| 技能 | 用途 |
-| --- | --- |
-| `access-pattern-driven-data-modeling` | 依据访问模式设计数据库表、索引与查询路径 |
-| `cog-4d-audit` | 对已通过 CI 的代码做四维深度审查揪出隐藏缺陷 |
-
 ### 💻 coding
 _编码规范与模式_
 
 | 技能 | 用途 |
 | --- | --- |
-| `ai-release-engineer` | Use when AI-generated code is ready for validation, merge, release, or production deployment; before PR merge verification, test/UAT/production promotion, canary or full rollout, or post-release rollback decisions. |
-| `api-design` | 设计生产级 REST API 并规范命名、状态码与分页 |
-| `chrome-extensions` | Build, debug, and publish Chrome Extensions (Manifest V3): manifest.json, content scripts, service workers, popup/side panel, chrome.* APIs, declarativeNetRequest, userScripts, and Chrome Web Store publishing. |
 | `clean-code-behavior-preserving-refactoring` | 行为保持重构：删减优先、合并重复并证明行为未变（含原极简重构策略） |
 | `deep-module-design` | Design or refactor modules for high cohesion and minimal interfaces when callers leak internals, workflows fragment across narrow methods, or changes ripple across boundaries. Not for formatting or micro-optimizations. |
 | `performance-tuning` | 针对高 CPU、内存与锁竞争场景做性能优化 |
 | `self-verifying-tests` | 编写跨层自验证测试核对 UI、数据库与代码一致性 |
 | `test-driven-development` | 实现功能前先写失败测试并遵循 TDD 方法论 |
-| `typesafe-ai` | 基于 TypeSafe System One 模型（Jev）将自然语言与应用状态转换为类型化判断与概率决策原语 |
 
 ### 🐛 debugging
 _调试方法论_
 
 | 技能 | 用途 |
 | --- | --- |
-| `paranoid-debugging` | 对生产关键代码做证据驱动的高强度再验证 |
 | `root-cause-debugging` | Close bugs with causal proof, bounded prevention, and anti-regression gates for repeated regressions, shallow patches (治标不治本), or postmortems. Simple bugs use systematic-debugging; deep traces use root-cause-hunter. |
 | `root-cause-hunter` | 逆向追踪调用链定位问题源头并证明 bug 必然发生 |
 | `systematic-debugging` | 遇到 bug 或异常时先系统诊断再提出修复方案 |
@@ -54,8 +41,6 @@ _部署模式_
 
 | 技能 | 用途 |
 | --- | --- |
-| `database-migrations` | 跨数据库的迁移、回滚与零停机部署最佳实践 |
-| `deployment-patterns` | CI/CD、Docker 容器化与生产就绪检查的部署流程 |
 | `xiyu-server-deploy` | 西域投标平台服务器部署、健康检查与回滚预案 |
 
 ### 🧩 engineering
@@ -64,17 +49,7 @@ _mattpocock 工程技能_
 | 技能 | 用途 |
 | --- | --- |
 | `code-review` | 按规范与需求双轴并行审查分支改动并对比报告 |
-| `domain-modeling` | 沉淀领域术语并记录架构决策以构建统一语言 |
 | `enterprise-ontology-as-code` | Build and evolve a versioned, executable ontology/ asset layer (objects, relations, states, actions, policies, projections, OEP). Skip when the repo ontology is explicitly frozen/archived. |
-| `prototype` | 构建一次性原型验证设计方案与逻辑是否合理 |
-| `to-spec` | 把当前对话综合成规格并发布到问题跟踪器 |
-
-### 🔧 misc
-_其他_
-
-| 技能 | 用途 |
-| --- | --- |
-| `strategic-compact` | 在合理节点手动压缩上下文以保留信息 |
 
 ### 🧭 pstack
 _poteto 工程方法论_
@@ -82,11 +57,8 @@ _poteto 工程方法论_
 | 技能 | 用途 |
 | --- | --- |
 | `architect` | 先勾勒类型与模块结构再进入实现 |
-| `figure-it-out` | 为大型迁移设计可审计的执行剧本 |
 | `interrogate` | 多模型从独立角度挑战代码并寻找盲点 |
-| `show-me-your-work` | 用 TSV 日志保留可审阅的决策轨迹 |
 | `swarm` | 并行派出多个工作者并汇总为一份报告 |
-| `technical-writing` | 符合作者文档风格的分层技术写作标准 |
 
 ### 🔧 refactoring
 _重构实践_
@@ -123,7 +95,6 @@ _Spec Kit 需求规范与工单套件_
 | `speckit-plan` | Execute the implementation planning workflow using the plan template to generate design artifacts. |
 | `speckit-specify` | Create or update the feature specification from a natural language feature description. |
 | `speckit-tasks` | Generate an actionable, dependency-ordered tasks.md for the feature based on available design artifacts. |
-| `speckit-taskstoissues` | Deprecated: Convert existing tasks into actionable, dependency-ordered GitHub issues for the feature based on available design artifacts. |
 
 ### 🧪 testing
 _测试_
@@ -138,7 +109,6 @@ _前端设计_
 
 | 技能 | 用途 |
 | --- | --- |
-| `frontend-design` | 打造高质量且有辨识度的前端界面 |
 | `modern-web-guidance` | Search modern web best practices FIRST for raw HTML/CSS/DOM/Web APIs (popovers, anchor positioning, container queries, view transitions, forms, CWV, passkeys, WebAssembly). Skip backend, infra, tooling, and routine framework components. |
 | `motion-design` | Apply UI motion design principles (timing, easing, choreography) for animations, transitions, micro-interactions, loading states, and scroll effects across CSS, Framer Motion, GSAP, or Lottie. |
 | `snapping-ui-to-grid` | Build or polish page-level UI layouts (lists, forms, dashboards, drawers, modals): align edges, toolbar control heights, number columns, primary buttons, and spacing tokens. |
@@ -150,7 +120,7 @@ _开发流程_
 | 技能 | 用途 |
 | --- | --- |
 | `blueprint-driven-development` | 按飞书产品蓝图逐小节实现标讯功能 |
-| `blueprint-e2e` | 针对飞书产品蓝图的每一个小节（小节粒度，如 4.2.1、4.3.2），独立编写和执行 Playwright E2E 测试， 验证功能实现是否符合蓝图需求。测试即文档——E2E 测试是对蓝图需求的机器可执行描述。 触发场景：用户提到"E2E 测试蓝图书"、"做蓝图的 E2E"、"测试某小节"、"e2e 覆盖"、"推进 E2E"、 "验证蓝图测试覆盖"、"blueprint E2E"、"蓝图书 e2e"、"补充测试覆盖"、"测试即文档"。 与 blueprint-driven-development 的区别：后者负责"实现"功能，本技能负责"验证"实现是否符合蓝图。 核心原则：每个蓝图小节必须有对应 E2E spec，不存在 = 未完成。 含测试覆盖缺口检测、Playwright 脚本自动生成辅助、CI 门禁绑定。 |
+| `blueprint-e2e` | 针对飞书产品蓝图小节（如 4.3.2）编写和执行 Playwright E2E 测试，验证实现与蓝图一致性。触发：E2E 测试蓝图书、做蓝图的 E2E、测试某小节、e2e 覆盖、blueprint E2E。 |
 | `brainstorming` | 创造性工作前探索用户意图、需求与设计 |
 | `cow-sandbox` | Use when starting non-trivial coding tasks that require workspace isolation without the overhead, branch locks, or residue of git worktrees. Uses macOS APFS (cp -cR) / Linux reflink copy-on-write snapshots for instant, zero-cost sandbox isolation. |
 | `create-migration` | 创建 Flyway 数据库迁移脚本（MySQL 8.0），自动检测下一版本号、生成迁移 SQL 和回滚脚本、执行格式校验。仅适用于 Flyway 工程（backend/src/main/resources/db/migration-mysql/ 布局）；采用其他迁移范式的仓库（如 Node migrate-*.js、schema.sql 全量自足）不适用，遵循项目自身迁移约定。 |
@@ -163,13 +133,10 @@ _开发流程_
 | `linear-task-creator` | 创建或更新 Linear 任务并套用项目模板 |
 | `parse-prd` | 解析飞书 PRD 文档：提取正文、画板、截图、HTML 片段和注释，合并为结构化需求简报。当用户提供飞书 PRD 链接时自动触发。 |
 | `production-risk-review` | 对上线系统 PR 做生产风险审计 |
-| `pseo` | 执行产品搜索优化相关的流程 |
 | `receiving-code-review` | 收到审查反馈时严谨验证而非盲从 |
 | `six-step-finish` | 通用六步任务收尾：知识沉淀、Wiki 检查、合并确认（可选 forge）、锚点同步、分支核对与卫生清理 |
 | `subagent-driven-development` | 用子代理执行相互独立的实现计划 |
-| `ultrawork` | Parallel execution engine for high-throughput task completion |
 | `unified-dev-flow` | 当开始非简单的功能开发、修 bug、重构或迁移，需要决定走哪些阶段、调用哪些技能、走多深时使用。当用户问该用什么流程或技能时使用。触发词：统一流程 / 标准流程 / 开发流程 / 完整流程 / 走流程 / 端到端开发 / 该用什么技能 / 帮我选流程 / 怎么推进这个需求 / 规范流程。Use when deciding which dev workflow/skills to use for a non-trivial coding task. |
-| `using-git-worktrees` | 用 git worktree 创建隔离的开发工作区 |
 | `verification-before-completion` | 声明完成前先运行验证命令并确认结果 |
 | `wiki` | 项目知识库（存储于当前项目 .omc/wiki/，git 不入库）。全部操作 = 直接文件读写（Read/Write/Edit/Glob/Grep），不依赖任何专用工具。用于沉淀会话知识、回答"当时怎么定的"、维护页面与索引。 |
 | `writing-plans` | 动代码前为多步任务编写实现计划 |

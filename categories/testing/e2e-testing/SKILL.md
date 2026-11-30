@@ -3,7 +3,8 @@ name: e2e-testing
 version: "2026.11.28-2"
 synced-at: "2026-11-28T23:05:40"
 description: "Playwright E2E testing patterns, Page Object Model, configuration, CI/CD integration, artifact management, and flaky test strategies. Scope: Playwright/browser web projects only — NOT for WeChat miniprogram suites (miniprogram-automator) or other non-Playwright harnesses."
-origin: ECC
+metadata:
+  origin: ECC
 ---
 
 # E2E Testing Patterns
