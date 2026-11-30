@@ -41,7 +41,6 @@ DUPLICATE_SKILL_NAMES=(
     "speckit-plan"
     "speckit-specify"
     "speckit-tasks"
-    "speckit-taskstoissues"
 )
 
 # 已删除的过期技能：即使项目/工具副本里还有残留，也绝不重新 import。
@@ -65,6 +64,29 @@ STALE_ORPHAN_DENYLIST=(
     "plan-eng-review"
     "ship"
     "spec"
+    # 2026-11-30: 移除已过时/失效技能
+    "paranoid-debugging"
+    "speckit-taskstoissues"
+    "strategic-compact"
+    "ultrawork"
+    # 2026-11-30: 移除不常用/低频/教科书型技能
+    "access-pattern-driven-data-modeling"
+    "ai-release-engineer"
+    "api-design"
+    "chrome-extensions"
+    "cog-4d-audit"
+    "database-migrations"
+    "deployment-patterns"
+    "domain-modeling"
+    "figure-it-out"
+    "frontend-design"
+    "prototype"
+    "pseo"
+    "show-me-your-work"
+    "technical-writing"
+    "to-spec"
+    "typesafe-ai"
+    "using-git-worktrees"
 )
 
 is_stale_orphan() {

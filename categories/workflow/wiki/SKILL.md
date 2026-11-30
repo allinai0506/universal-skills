@@ -1,8 +1,10 @@
 ---
 name: wiki
-version: "2026.11.28-1"
+version: "2026.11.30-1"
+synced-at: "2026-11-30T08:41:14"
 description: 项目知识库（存储于当前项目 .omc/wiki/，git 不入库）。全部操作 = 直接文件读写（Read/Write/Edit/Glob/Grep），不依赖任何专用工具。用于沉淀会话知识、回答"当时怎么定的"、维护页面与索引。
-triggers: ["wiki", "wiki this", "wiki add", "wiki lint", "wiki query"]
+metadata:
+  triggers: ["wiki", "wiki this", "wiki add", "wiki lint", "wiki query"]
 ---
 
 # Wiki（直接文件版）

@@ -1,7 +1,7 @@
 ---
 name: speckit
-version: "2026.11.30-1"
-synced-at: "2026-11-30T07:56:46"
+version: "2026.11.30-2"
+synced-at: "2026-11-30T08:41:13"
 description: "Spec Kit workflow router (specify, clarify, plan, tasks, analyze, checklist, converge, implement, constitution, and git helpers). Use when unified-dev-flow routes to spec_backend=speckit or when running any speckit-* command."
 ---
 
@@ -34,5 +34,3 @@ Do **not** invent steps from memory — read the exact sub-skill `SKILL.md` for 
 | `speckit-git-validate` | `~/universal-skills/categories/spec-kit/speckit-git-validate/SKILL.md` | Validate branch follows feature branch naming |
 | `speckit-git-remote` | `~/universal-skills/categories/spec-kit/speckit-git-remote/SKILL.md` | Detect Git remote URL for GitHub integration |
 | `speckit-git-commit` | `~/universal-skills/categories/spec-kit/speckit-git-commit/SKILL.md` | Auto-commit changes after a Spec Kit command completes |
-
-> Note: `speckit-taskstoissues` is deprecated and omitted from the active router.

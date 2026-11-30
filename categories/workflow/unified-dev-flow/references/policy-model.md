@@ -138,7 +138,7 @@ Domain and risk signals are overlays, not mutually exclusive intents.
 | Complexity | Planning depth |
 |---|---|
 | micro | The Entry Gate file list is the compressed plan. No-baseline edits stay review-only per Review Selection. |
-| small | Use brief implementation steps; no separate heavy specification. `health` baseline only on risk. |
+| small | Use brief implementation steps; no separate heavy specification. |
 | medium | Require written spec, plan, and tasks through one Spec Adapter. |
 | large | Require complete specification, plan review, task slices, and checkpoints. |
 | intractable | Require a playbook, audit trail, and human escalation points. |
@@ -154,7 +154,7 @@ or adversarial reviewers. Risk independently determines assurance.
 | research | Select S8 to capture findings; stop without delivery. |
 | intractable | Select S8 for the required audit trail and decision capture. |
 | large | Full spec, plan review, slices, and checkpoints; no automatic S8. |
-| unattended | May select S8 with `show-me-your-work` when decision capture is applicable. |
+| unattended | May select S8 when decision capture is applicable. |
 
 Capture respects the delivery ceiling: `patch` keeps findings and the decision
 trail in the response; other targets may use authorized local artifacts.
@@ -189,12 +189,10 @@ use applicable deterministic or adversarial evidence instead.
 
 | Domain signal | Existing specialist skills |
 |---|---|
-| UI | `frontend-design`, `ui-ux-pro-max` |
-| API | `api-design` |
-| database | `access-pattern-driven-data-modeling`, `create-migration` when needed |
+| UI | `ui-ux-pro-max`, `snapping-ui-to-grid`, `modern-web-guidance` |
+| database | `create-migration` when needed |
 | performance | `performance-tuning` |
-| docs | `technical-writing`, `html-first-workflow` |
-| infrastructure | `deployment-patterns`, with `database-migrations` for migrations |
+| docs | `html-first-workflow` |
 
 These specialists contribute domain method and evidence; they do not become the
 controller merely by being selected.
@@ -235,7 +233,7 @@ At most one Controller owns execution at a time; controller-free routes are
 allowed. A handoff to another controller requires an explicit recorded
 handoff. Candidate controllers include `speckit-chain`, an OpenSpec change
 flow, `executing-plans`, `subagent-driven-development` (full SDD execution),
-`autopilot`, `ralph`, `team`, and `figure-it-out`.
+`autopilot`, `ralph`, and `team`.
 
 OMC's retired `swarm` alias is distinct from the local pstack `swarm` worker
 skill. This policy does not delete the local skill or treat the retired alias as
@@ -296,10 +294,9 @@ be sections in that artifact or linked local files; large requires the complete
 specification and reviewed slices/checkpoints. For `patch`, return the proposed
 artifact content and path in the response without writing it.
 
-`to-spec` publishes to the project issue tracker as part of its native procedure.
-It is eligible only when issue-tracker publication is explicitly authorized and
-tracker access plus triage labels are configured. Otherwise use the local
-artifact path; do not treat `to-spec` as a local-only writer.
+Issue-tracker publication is eligible only when explicitly authorized and
+tracker access plus triage labels are configured; otherwise use the local
+artifact path.
 
 ### Spec Kit Adapter
 
@@ -332,8 +329,7 @@ change profiles, or invent missing commands implicitly.
 
 For non-trivial implementation, select workspace isolation in order:
 1. **CoW Sandbox (`cow-sandbox`)**: Preferred on macOS (APFS clonefile `cp -cR`) and Linux (reflink). Instant zero-block snapshot, zero `.git/worktrees` pollution, zero branch lock collisions, completely disposable.
-2. **Git Worktree (`using-git-worktrees`)**: Fallback when CoW is unsupported by the underlying filesystem or when a long-term multi-worktree workflow is explicitly requested.
-3. **In-place working tree**: Micro read-only or single-file edits with dirty tree guard.
+2. **In-place working tree**: Micro read-only or single-file edits with dirty tree guard.
 
 ## Proof Before Change
 
@@ -368,25 +364,23 @@ all tests.
 
 | Condition | S6 selection |
 |---|---|
-| ordinary | `health` against the S4 baseline and `google-code-review`. |
+| ordinary | `google-code-review`. |
 | spec-bearing | Add `code-review` for spec consistency. |
 | adversarial assurance/risk | Add `interrogate` and applicable risk specialists. |
 | independent reviewer unavailable | If a different-model/lab reviewer is unavailable, require `interrogate` as the fallback on routes with a baseline; no-baseline routes may use labeled same-model review instead. |
 | cleanup evidence | Select `ai-slop-cleaner --review` only with actual cleanup/slop/refactor evidence such as duplication, dead code or needless wrappers; use reviewer-only posture after a cleanup draft. |
 
-Measurement applicability: `health` compares against an S4 baseline. A route
-that cannot produce one — a single-edit typo-class change with nothing
-structural to compare — is exempt from `health` (baseline and compare), never
-from `google-code-review`. Record the exemption in Entry Gate §3 (范围纪律).
+Measurement applicability: when a structural measurement cannot be produced
+(e.g., a single-edit typo-class change), record the exemption in Entry Gate §3
+(范围纪律) — never skip `google-code-review`.
 This is not complexity selecting reviewers: the reviewer set is identical for
 every route; only an inapplicable measurement is skipped, and the skip stays
 auditable via the waiver.
 Complexity alone never selects `interrogate`. Generic refactoring without
 simplification/slop evidence does not select `ai-slop-cleaner`. Any S6 reviewer
-reports repairs to S4 without editing reviewed source. Health regression blocks;
-if unavailable, use `codehealth-mcp` or an explicit waiver. Live/production
-changes require `production-risk-review` before S7; unattended delivery also
-requires `ai-release-engineer`.
+reports repairs to S4 without editing reviewed source. If structural scoring
+is needed, use `codehealth-mcp` or an explicit waiver. Live/production
+changes require `production-risk-review` before S7.
 
 ## Scope Mapping
 
