@@ -54,6 +54,17 @@ STALE_ORPHAN_DENYLIST=(
     "gstack-gstack-upgrade"
     "connect-chrome"
     "using-superpowers"
+    # 2026-11-30: 移除未使用的 gstack 技能包（防止 --discover 从旧项目副本重新 import）
+    "browse"
+    "canary"
+    "context-restore"
+    "context-save"
+    "cso"
+    "health"
+    "investigate"
+    "plan-eng-review"
+    "ship"
+    "spec"
 )
 
 is_stale_orphan() {
@@ -784,7 +795,11 @@ discover_projects() {
     for base_dir in "$HOME/code" "$HOME/projects" "$HOME/work" "$HOME/Documents" "$HOME/xiyu/worktrees"; do
         if [ -d "$base_dir" ]; then
             while IFS= read -r -d '' project_dir; do
+                [ "$project_dir" = "$base_dir" ] && continue
                 if [ -d "$project_dir/.claude" ]; then
+                    found_projects+=("$project_dir")
+                elif [ "$base_dir" = "$HOME/xiyu/worktrees" ] && [ -e "$project_dir/.git" ]; then
+                    # xiyu worktrees 新建时不含被 .gitignore 的 .claude/.trae 目录，按 .git 自动发现
                     found_projects+=("$project_dir")
                 fi
             done < <(find "$base_dir" -maxdepth 1 -type d -print0 2>/dev/null)

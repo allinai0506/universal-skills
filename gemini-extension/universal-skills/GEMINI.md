@@ -69,22 +69,6 @@ _mattpocock 工程技能_
 | `prototype` | 构建一次性原型验证设计方案与逻辑是否合理 |
 | `to-spec` | 把当前对话综合成规格并发布到问题跟踪器 |
 
-### 🧙 gstack
-_gstack 发行版定制技能_
-
-| 技能 | 用途 |
-| --- | --- |
-| `browse` | Fast headless browser for QA testing and site dogfooding. (gstack) |
-| `canary` | Post-deploy canary monitoring. (gstack) |
-| `context-restore` | Restore working context saved earlier by /context-save. (gstack) |
-| `context-save` | Save working context. (gstack) |
-| `cso` | Chief Security Officer mode. (gstack) |
-| `health` | Code quality dashboard. (gstack) |
-| `investigate` | Systematic debugging with root cause investigation. (gstack) |
-| `plan-eng-review` | Eng manager-mode plan review. (gstack) |
-| `ship` | Ship workflow: detect + merge base branch, run tests, review diff, bump VERSION, update CHANGELOG, commit, push, create PR. (gstack) |
-| `spec` | Turn vague intent into a precise, executable spec in five phases. (gstack) |
-
 ### 🔧 misc
 _其他_
 

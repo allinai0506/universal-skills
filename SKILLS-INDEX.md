@@ -1,6 +1,6 @@
 # SKILLS-INDEX
 
-> 技能来源速查表 · 自动生成于 2026-11-30 07:55 · 共 94 个一级技能。
+> 技能来源速查表 · 自动生成于 2026-11-30 08:07 · 共 84 个一级技能。
 > 按「来源」检索：公开技能包（外部大神编写的成套技能） / 自建・单个技能。
 > 技能由 AI 按 description 自动触发，无需记住名字。
 
@@ -43,24 +43,6 @@ _安装能力 / 文档 / PDF / 浏览器工具_
 | 技能 | 用途 |
 | --- | --- |
 | `skill-creator` | 创建或更新 AI 技能文件夹以扩展工具能力 |
-
-### gstack 发行版
-_Everything Claude Code 全家桶定制技能_
-
-**gstack** _(gstack 发行版定制技能)_
-
-| 技能 | 用途 |
-| --- | --- |
-| `browse` | Fast headless browser for QA testing and site dogfooding. (gstack) |
-| `canary` | Post-deploy canary monitoring. (gstack) |
-| `context-restore` | Restore working context saved earlier by /context-save. (gstack) |
-| `context-save` | Save working context. (gstack) |
-| `cso` | Chief Security Officer mode. (gstack) |
-| `health` | Code quality dashboard. (gstack) |
-| `investigate` | Systematic debugging with root cause investigation. (gstack) |
-| `plan-eng-review` | Eng manager-mode plan review. (gstack) |
-| `ship` | Ship workflow: detect + merge base branch, run tests, review diff, bump VERSION, update CHANGELOG, commit, push, create PR. (gstack) |
-| `spec` | Turn vague intent into a precise, executable spec in five phases. (gstack) |
 
 ### mattpocock / skills
 _需求→规格→工单→实现→验证的完整工程闭环_
