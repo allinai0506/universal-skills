@@ -1,7 +1,7 @@
 ---
 name: deep-module-design
-version: "2026.11.22-1"
-synced-at: "2026-11-22T10:27:29"
+version: "2026.11.30-1"
+synced-at: "2026-11-30T07:56:46"
 description: "Design or refactor modules for high cohesion and minimal interfaces when callers leak internals, workflows fragment across narrow methods, or changes ripple across boundaries. Not for formatting or micro-optimizations."
 ---
 

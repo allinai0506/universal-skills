@@ -1,7 +1,7 @@
 ---
 name: enterprise-ontology-as-code
-version: "2026.11.28-2"
-synced-at: "2026-11-28T23:05:40"
+version: "2026.11.30-1"
+synced-at: "2026-11-30T07:56:46"
 description: "Build and evolve a versioned, executable ontology/ asset layer (objects, relations, states, actions, policies, projections, OEP). Skip when the repo ontology is explicitly frozen/archived."
 ---
 

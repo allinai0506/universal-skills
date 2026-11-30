@@ -1,7 +1,7 @@
 ---
 name: modern-web-guidance
-version: "2026.11.28-4"
-synced-at: "2026-11-28T23:45:52"
+version: "2026.11.30-1"
+synced-at: "2026-11-30T07:56:46"
 description: "Search modern web best practices FIRST for raw HTML/CSS/DOM/Web APIs (popovers, anchor positioning, container queries, view transitions, forms, CWV, passkeys, WebAssembly). Skip backend, infra, tooling, and routine framework components."
 ---
 

@@ -1,5 +1,7 @@
 ---
 name: root-cause-hunter
+version: "2026.11.30-1"
+synced-at: "2026-11-30T07:56:46"
 description: "Trace complex bugs backwards through call chains to find patient zero (根因分析/零号病人/状态回溯/逆向追踪). Escalation path after systematic-debugging."
 ---
 

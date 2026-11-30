@@ -1,7 +1,7 @@
 ---
 name: snapping-ui-to-grid
-version: "2026.11.07-1"
-synced-at: "2026-11-07T09:29:19"
+version: "2026.11.30-1"
+synced-at: "2026-11-30T07:56:46"
 description: "Build or polish page-level UI layouts (lists, forms, dashboards, drawers, modals): align edges, toolbar control heights, number columns, primary buttons, and spacing tokens."
 ---
 

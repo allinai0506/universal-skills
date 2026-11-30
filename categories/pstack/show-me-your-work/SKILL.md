@@ -1,5 +1,7 @@
 ---
 name: show-me-your-work
+version: "2026.11.30-1"
+synced-at: "2026-11-30T07:56:46"
 description: "Log a reviewable TSV decision trail (what, why, evidence, result) for long-running or unattended work (/show-me-your-work). Complements verification-before-completion."
 ---
 

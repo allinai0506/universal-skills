@@ -1,5 +1,7 @@
 ---
 name: clean-code-behavior-preserving-refactoring
+version: "2026.11.30-1"
+synced-at: "2026-11-30T07:56:46"
 description: "Behavior-preserving refactoring: simplify, extract, rename, reduce nesting/duplication, or remove dead code (重构/清理代码/精简/优化结构). Not for new features or architecture redesign (use entropy-reduction)."
 ---
 

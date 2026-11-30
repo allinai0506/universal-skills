@@ -1,7 +1,7 @@
 ---
 name: acceptance-evidence-gate
-version: "2026.10.21-5"
-synced-at: "2026-10-21T13:12:13"
+version: "2026.11.30-1"
+synced-at: "2026-11-30T07:56:46"
 description: "Gate done/PR-ready claims on source-linked acceptance criteria, executed tests, current Git HEAD, and tamper-evident receipts. Use before declaring work complete or merge-ready."
 ---
 

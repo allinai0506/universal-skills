@@ -1,5 +1,7 @@
 ---
 name: google-code-review
+version: "2026.11.30-1"
+synced-at: "2026-11-30T07:56:47"
 description: "Review PRs, diffs, classes, or files for quality and correctness (review my PR/diff/code, 审一下代码, 帮我 review). Not for non-code content, syntax-only checks, or config files."
 ---
 

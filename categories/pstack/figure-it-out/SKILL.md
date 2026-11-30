@@ -1,5 +1,7 @@
 ---
 name: figure-it-out
+version: "2026.11.30-1"
+synced-at: "2026-11-30T07:56:46"
 description: "Design an auditable playbook for large migrations or ambitious multi-part tasks when no narrower skill fits (/figure-it-out, 'figure it out'). Logs decisions via show-me-your-work."
 ---
 

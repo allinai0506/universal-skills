@@ -1,7 +1,7 @@
 ---
 name: chrome-extensions
-version: "2026.11.15-1"
-synced-at: "2026-11-15T08:49:54"
+version: "2026.11.30-1"
+synced-at: "2026-11-30T07:56:46"
 description: "Build, debug, and publish Chrome Extensions (Manifest V3): manifest.json, content scripts, service workers, popup/side panel, chrome.* APIs, declarativeNetRequest, userScripts, and Chrome Web Store publishing."
 ---
 

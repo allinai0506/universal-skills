@@ -1,5 +1,7 @@
 ---
 name: code-review
+version: "2026.11.30-1"
+synced-at: "2026-11-30T07:56:46"
 description: "Parallel two-axis code review since a commit/branch/merge-base: Standards vs Spec compliance. Use for branch/PR/WIP reviews or 'review since X'."
 ---
 

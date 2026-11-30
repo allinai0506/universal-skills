@@ -1,5 +1,7 @@
 ---
 name: cog-4d-audit
+version: "2026.11.30-1"
+synced-at: "2026-11-30T07:56:46"
 description: "Deep logic audit for code that passes tests but feels risky (Cog-4D, P-S-E-S, 四维/破防式/深度/自指审查, hidden flaws, boundary/paradox checks). Not for formatting, CSS, CI, or routine syntax."
 compatibility:
   - Requires: git diff / PR diff access, source code reading tools

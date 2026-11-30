@@ -1,5 +1,7 @@
 ---
 name: html-first-workflow
+version: "2026.11.30-1"
+synced-at: "2026-11-30T07:56:47"
 description: "Produce shareable/archivable deliverable HTML documents (specs, PRDs, architecture designs, reports, SOPs, comparisons; 出一份方案/文档/正式一点/给老板看/周报月报). Not for chat replies or scratch notes."
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: typesafe-ai
-version: "2026.09.18-1"
-synced-at: "2026-09-18T09:03:19"
+version: "2026.11.30-1"
+synced-at: "2026-11-30T07:56:46"
 license: MIT
 description: "Build AI features with TypeSafe System One primitives (e.g. Jev) for typed judgments and probabilities: routing, ranking, extraction, verification, and structured decisions."
 ---

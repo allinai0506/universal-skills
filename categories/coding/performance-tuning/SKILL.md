@@ -1,7 +1,7 @@
 ---
 name: performance-tuning
-version: "2026.11.28-2"
-synced-at: "2026-11-28T23:05:40"
+version: "2026.11.30-1"
+synced-at: "2026-11-30T07:56:46"
 description: "Optimize JVM/Java backend speed, memory, GC pressure, lock contention, or throughput (JMH/profiling, allocation, concurrency). Skip for Node.js/miniprogram projects."
 ---
 

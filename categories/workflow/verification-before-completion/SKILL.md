@@ -1,5 +1,7 @@
 ---
 name: verification-before-completion
+version: "2026.11.30-1"
+synced-at: "2026-11-30T07:56:47"
 description: "Final gate before claiming work is complete, fixed, or passing: run verification commands and confirm output first (evidence before assertions). For decision trails use show-me-your-work."
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: six-step-finish
-version: "2026.11.28-3"
-synced-at: "2026-11-28T23:38:27"
+version: "2026.11.30-1"
+synced-at: "2026-11-30T07:56:47"
 description: "Finish a completed dev branch: knowledge capture, wiki checkpoint, forge-optional merge confirmation, anchor sync, branch validation, and cleanup. Project finish scripts take precedence."
 ---
 

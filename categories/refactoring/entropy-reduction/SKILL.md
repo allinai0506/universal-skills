@@ -1,5 +1,7 @@
 ---
 name: entropy-reduction
+version: "2026.11.30-1"
+synced-at: "2026-11-30T07:56:46"
 description: "Design modular boundaries with single responsibility, acyclic dependencies, and low complexity (模块化/低复杂度/循环依赖/依赖倒置/SOLID). Avoids pseudo-modularity."
 ---
 
